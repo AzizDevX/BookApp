@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">BookApp</string>
+
+    <!-- Auth -->
+    <string name="hint_email">Adresse e-mail</string>
+    <string name="hint_password">Mot de passe</string>
+    <string name="hint_full_name">Nom complet</string>
+    <string name="hint_phone">Numéro de téléphone</string>
+    <string name="hint_confirm_password">Confirmer le mot de passe</string>
+    <string name="hint_date_of_birth">Date de naissance</string>
+    <string name="btn_login">Se connecter</string>
+    <string name="btn_register">S\'inscrire</string>
+    <string name="btn_google_login">Continuer avec Google</string>
+    <string name="btn_face_id">Continuer avec Face ID</string>
+    <string name="btn_send_reset">Envoyer le lien de réinitialisation</string>
+    <string name="lbl_forgot_password">Mot de passe oublié ?</string>
+    <string name="lbl_no_account">Pas encore de compte ? </string>
+    <string name="lbl_register_link">S\'inscrire</string>
+    <string name="lbl_have_account">Déjà un compte ? </string>
+    <string name="lbl_login_link">Se connecter</string>
+    <string name="lbl_or">OU</string>
+    <string name="lbl_welcome_back">Bon retour !</string>
+    <string name="lbl_create_account">Créer un compte</string>
+    <string name="lbl_tagline">Votre librairie dans votre poche</string>
+    <string name="lbl_login_subtitle">Connectez-vous pour accéder à vos livres</string>
+    <string name="lbl_create_subtitle">Rejoignez des milliers de passionnés de lecture</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Accueil</string>
+    <string name="nav_discover">Découvrir</string>
+    <string name="nav_cart">Panier</string>
+    <string name="nav_orders">Commandes</string>
+    <string name="nav_profile">Profil</string>
+
+    <!-- Home -->
+    <string name="hint_search_books">Rechercher livres, auteurs…</string>
+    <string name="lbl_featured_books">Livres en vedette</string>
+    <string name="lbl_new_arrivals">Nouveautés</string>
+    <string name="lbl_see_all">Voir tout</string>
+    <string name="lbl_good_morning">Bonjour</string>
+    <string name="lbl_good_afternoon">Bon après-midi</string>
+    <string name="lbl_good_evening">Bonsoir</string>
+
+    <!-- Categories -->
+    <string name="cat_all">Tout</string>
+    <string name="cat_fiction">Fiction</string>
+    <string name="cat_science">Science</string>
+    <string name="cat_history">Histoire</string>
+    <string name="cat_art">Art</string>
+    <string name="cat_kids">Jeunesse</string>
+    <string name="cat_romance">Romance</string>
+    <string name="cat_tech">Technologie</string>
+
+    <!-- Book Detail & Cart -->
+    <string name="lbl_add_to_cart">Ajouter au panier</string>
+    <string name="lbl_buy_now">Acheter maintenant</string>
+    <string name="lbl_description">Description</string>
+    <string name="lbl_pages">Pages</string>
+    <string name="lbl_language_book">Langue</string>
+    <string name="lbl_category">Catégorie</string>
+    <string name="lbl_rating">Note</string>
+    <string name="lbl_cart">Panier</string>
+    <string name="lbl_panier">Panier</string>
+    <string name="lbl_empty_cart">Votre panier est vide</string>
+    <string name="btn_browse_books">Explorer les livres</string>
+    <string name="lbl_order_summary">Résumé de commande</string>
+    <string name="lbl_items">Articles</string>
+    <string name="lbl_delivery">Livraison</string>
+    <string name="lbl_total">Total</string>
+    <string name="btn_checkout">Passer la commande</string>
+    <string name="lbl_remove">Supprimer</string>
+    <string name="lbl_quantity">Qté</string>
+    <string name="lbl_free">Gratuit</string>
+    <string name="hint_card_number">Numéro de carte</string>
+    <string name="hint_expiry">MM/AA</string>
+    <string name="hint_cvv">CVV</string>
+    <string name="lbl_add_address">Ajouter une adresse</string>
+    <string name="lbl_change">Modifier</string>
+
+    <!-- Checkout & Order Status -->
+    <string name="lbl_delivery_address">Adresse de livraison</string>
+    <string name="lbl_payment_method">Mode de paiement</string>
+    <string name="lbl_cash_on_delivery">Paiement à la livraison</string>
+    <string name="lbl_credit_card">Carte bancaire</string>
+    <string name="btn_place_order">Confirmer la commande</string>
+    <string name="lbl_order_placed">Commande effectuée !</string>
+    <string name="lbl_order_success_msg">Votre commande a été passée avec succès.</string>
+    <string name="btn_track_order">Suivre ma commande</string>
+    <string name="btn_continue_shopping">Continuer les achats</string>
+
+    <!-- Orders -->
+    <string name="lbl_my_orders">Mes commandes</string>
+    <string name="lbl_all">Tout</string>
+    <string name="lbl_active">En cours</string>
+    <string name="lbl_completed">Livrées</string>
+    <string name="lbl_no_orders">Aucune commande pour l\'instant</string>
+    <string name="btn_shop_now">Acheter maintenant</string>
+    <string name="lbl_order_status">Statut de la commande</string>
+    <string name="lbl_pending">En attente</string>
+    <string name="lbl_processing">En préparation</string>
+    <string name="lbl_shipped">Expédiée</string>
+    <string name="lbl_out_for_delivery">En cours de livraison</string>
+    <string name="lbl_delivered">Livrée</string>
+    <string name="lbl_cancelled">Annulée</string>
+    <string name="lbl_delivery_info">Informations de livraison</string>
+    <string name="lbl_estimated_delivery">Livraison estimée</string>
+    <string name="lbl_order_items">Articles commandés</string>
+    <string name="lbl_price_summary">Récapitulatif des prix</string>
+    <string name="lbl_subtotal">Sous-total</string>
+    <string name="lbl_delivery_fee">Frais de livraison</string>
+    <string name="lbl_payment">Paiement</string>
+    <string name="lbl_payment_status">Statut du paiement</string>
+    <string name="lbl_order_number">Commande</string>
+    <string name="lbl_items_count">articles</string>
+    <string name="lbl_more_items">de plus</string>
+
+    <!-- Profile & Settings -->
+    <string name="lbl_profile">Profil</string>
+    <string name="lbl_edit_profile">Modifier le profil</string>
+    <string name="lbl_my_addresses">Mes adresses</string>
+    <string name="lbl_payment_methods">Moyens de paiement</string>
+    <string name="lbl_notifications">Notifications</string>
+    <string name="lbl_language">Langue</string>
+    <string name="lbl_settings">Paramètres</string>
+    <string name="lbl_help_support">Aide &amp; Support</string>
+    <string name="lbl_about_app">À propos</string>
+    <string name="lbl_privacy_policy">Politique de confidentialité</string>
+    <string name="btn_logout">Se déconnecter</string>
+    <string name="lbl_orders_count">Commandes</string>
+    <string name="lbl_wishlist_count">Favoris</string>
+    <string name="lbl_reviews_count">Avis</string>
+    <string name="lbl_change_photo">Changer la photo</string>
+    <string name="lbl_gender">Genre</string>
+    <string name="lbl_date_of_birth">Date de naissance</string>
+    <string name="lbl_security">Sécurité</string>
+    <string name="lbl_change_password">Changer le mot de passe</string>
+    <string name="lbl_connected_accounts">Comptes associés</string>
+    <string name="btn_save_changes">Enregistrer les modifications</string>
+    <string name="lbl_theme">Thème</string>
+    <string name="lbl_dark_mode">Mode sombre</string>
+    <string name="lbl_biometric">Face ID / Empreinte digitale</string>
+    <string name="lbl_two_factor">Authentification à deux facteurs</string>
+    <string name="lbl_app_version">Version de l\'application</string>
+    <string name="lbl_rate_app">Évaluer l\'application</string>
+    <string name="lbl_terms">Conditions d\'utilisation</string>
+    <string name="btn_delete_account">Supprimer le compte</string>
+    <string name="lbl_select_language">Choisir la langue</string>
+    <string name="lbl_english">English</string>
+    <string name="lbl_french">Français</string>
+    <string name="btn_confirm">Confirmer</string>
+    <string name="lbl_wishlist">Mes Favoris</string>
+    <string name="lbl_no_wishlist">Aucun livre enregistré pour l\'instant</string>
+    <string name="lbl_male">Homme</string>
+    <string name="lbl_female">Femme</string>
+    <string name="lbl_other">Autre</string>
+    <string name="lbl_general">Général</string>
+    <string name="lbl_privacy">Confidentialité</string>
+    <string name="lbl_account">Compte</string>
+    <string name="lbl_about">À propos</string>
+    <string name="lbl_notification_badge">Nouvelle notification</string>
+
+    <!-- Discover / Search -->
+    <string name="lbl_no_books">Aucun livre trouvé</string>
+    <string name="lbl_search_results">Résultats de recherche</string>
+    <string name="lbl_filter">Filtrer</string>
+    <string name="lbl_sort">Trier</string>
+    <string name="lbl_in_stock">En stock</string>
+    <string name="lbl_out_of_stock">Rupture de stock</string>
+
+    <!-- Currency -->
+    <string name="lbl_dzd">DZD</string>
+    <string name="lbl_currency_format">%1$s DZD</string>
+
+    <!-- Book detail & placeholders -->
+    <string name="cd_book_cover">Couverture du livre</string>
+    <string name="cd_back">Retour</string>
+    <string name="placeholder_book_title">Titre du livre</string>
+    <string name="cd_author_icon">Icône de l\'auteur</string>
+    <string name="placeholder_author">Nom de l\'auteur</string>
+    <string name="placeholder_price">0,00 DZD</string>
+    <string name="placeholder_description">La description du livre va ici…</string>
+    <string name="lbl_read_more">Lire la suite</string>
+    <string name="cd_share_book">Partager le livre</string>
+    <string name="cd_notification_bell">Cloche de notification</string>
+
+    <!-- Auth Validation & Biometric -->
+    <string name="err_field_required">Ce champ est obligatoire</string>
+    <string name="err_invalid_email">Veuillez saisir une adresse e-mail valide</string>
+    <string name="err_password_short">Le mot de passe doit contenir au moins 6 caractères</string>
+    <string name="err_password_mismatch">Les mots de passe ne correspondent pas</string>
+    <string name="err_invalid_credentials">E-mail ou mot de passe incorrect</string>
+    <string name="msg_reset_sent">Lien de réinitialisation envoyé à votre e-mail</string>
+    <string name="msg_login_success">Bon retour !</string>
+    <string name="msg_register_success">Compte créé avec succès !</string>
+    <string name="lbl_biometric_title">Connexion Face ID / Biométrie</string>
+    <string name="lbl_biometric_subtitle">Vérifiez votre identité pour vous connecter à BookApp</string>
+    <string name="lbl_cancel">Annuler</string>
+    <string name="msg_biometric_not_available">L\'authentification biométrique n\'est pas configurée sur cet appareil</string>
+    <string name="msg_biometric_enable_first">Connectez-vous une fois par e-mail ou Google pour activer Face ID</string>
+    <string name="msg_google_not_configured">Mode démo Google Sign-In actif (configurez le Web Client ID pour la production)</string>
+    <string name="lbl_no_orders_subtitle">Vos commandes apparaîtront ici une fois passées</string>
+    <string name="placeholder_category">Catégorie</string>
+</resources>

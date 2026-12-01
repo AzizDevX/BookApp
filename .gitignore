@@ -1,0 +1,40 @@
+# Gradle & Build Outputs
+.gradle/
+.kotlin/
+build/
+app/build/
+*/build/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Android Studio / IntelliJ IDEA
+*.iml
+.idea/
+!.idea/codeStyles/
+!.idea/inspectionProfiles/
+
+# Local environment & SDK paths (never commit)
+local.properties
+.env
+*.env
+
+# Signing keys & Firebase / Google secrets (never commit)
+*.jks
+*.keystore
+*signing*
+google-services.json
+firebase-adminsdk*.json
+service-account*.json
+
+# Compiled binaries
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# OS & Logs
+.DS_Store
+Thumbs.db
+*.log
+hs_err_pid*

@@ -1,0 +1,57 @@
+﻿package com.example.book.model
+
+data class User(
+    val id: String = "",
+    val fullName: String = "",
+    val email: String = "",
+    val phone: String = "",
+    val profileImageUrl: String = "",
+    val gender: String = "",
+    val dateOfBirth: String = "",
+    val isGoogleLinked: Boolean = false,
+    val isBiometricEnabled: Boolean = false
+)
+
+data class Book(
+    val id: String = "",
+    val title: String = "",
+    val author: String = "",
+    val price: Double = 0.0,
+    val coverUrl: String = "",
+    val description: String = "",
+    val category: String = "",
+    val pages: Int = 0,
+    val language: String = "FR",
+    val rating: Float = 0f,
+    val inStock: Boolean = true
+)
+
+data class CartItem(
+    val book: Book,
+    var quantity: Int = 1
+) {
+    val totalPrice: Double get() = book.price * quantity
+}
+
+enum class OrderStatus {
+    PENDING,          // En attente
+    PROCESSING,       // En préparation
+    SHIPPED,          // Expédiée
+    OUT_FOR_DELIVERY, // En cours de livraison
+    DELIVERED,        // Livrée (admin marks as delivered -> synchronized)
+    CANCELLED         // Annulée
+}
+
+data class Order(
+    val id: String = "",
+    val orderNumber: String = "",
+    val items: List<CartItem> = emptyList(),
+    val totalAmount: Double = 0.0,
+    val deliveryFee: Double = 400.0,
+    val status: OrderStatus = OrderStatus.PENDING,
+    val deliveryAddress: String = "",
+    val recipientName: String = "",
+    val recipientPhone: String = "",
+    val paymentMethod: String = "CASH_ON_DELIVERY",
+    val createdAt: Long = System.currentTimeMillis()
+)

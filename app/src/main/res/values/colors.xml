@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+
+    <!-- Brand Colors (Unified Mobile + Admin Palette) -->
+    <color name="colorPrimary">#141E61</color>
+    <color name="primary">#141E61</color>
+    <color name="colorPrimaryDark">#0E164B</color>
+    <color name="colorPrimaryVariant">#1E2B7B</color>
+    <color name="colorPrimaryLight">#E8EBF5</color>
+
+    <color name="colorAccent">#F59316</color>
+    <color name="accent">#F59316</color>
+    <color name="colorAccentLight">#FFF4E5</color>
+    <color name="colorAccentDark">#D97B06</color>
+
+    <!-- UI Canvas & Surfaces -->
+    <color name="colorBackground">#F7F8FC</color>
+    <color name="bg_light">#F7F8FC</color>
+    <color name="bg_surface">#F7F8FC</color>
+    <color name="colorSurface">#FFFFFF</color>
+    <color name="card_background">#FFFFFF</color>
+    <color name="colorInputBg">#F4F5F9</color>
+    <color name="colorInfoBoxBg">#F4F6FB</color>
+    <color name="colorError">#E53935</color>
+    <color name="colorErrorLight">#FFEBEE</color>
+
+    <!-- Text Colors -->
+    <color name="colorTextPrimary">#1A1D29</color>
+    <color name="text_primary">#1A1D29</color>
+    <color name="colorTextSecondary">#6E748A</color>
+    <color name="text_secondary">#6E748A</color>
+    <color name="colorTextHint">#9CA3B8</color>
+    <color name="text_hint">#9CA3B8</color>
+    <color name="colorWhite">#FFFFFF</color>
+    <color name="colorWhite70">#B3FFFFFF</color>
+    <color name="colorBlack">#000000</color>
+
+    <!-- Dividers & Borders -->
+    <color name="colorDivider">#E6E8F0</color>
+    <color name="divider">#E6E8F0</color>
+    <color name="colorDividerLight">#F1F3F8</color>
+    <color name="colorCardBorder">#ECEEF5</color>
+    <color name="colorRipple">#141E611A</color>
+
+    <!-- Semantic & Order Statuses (Synchronized with Admin Dashboard) -->
+    <color name="colorStatusPending">#6C757D</color>
+    <color name="colorStatusPendingBg">#F1F3F5</color>
+
+    <color name="colorStatusProcessing">#E67E22</color>
+    <color name="colorStatusProcessingBg">#FFF3E0</color>
+
+    <color name="colorStatusShipped">#1976D2</color>
+    <color name="colorStatusShippedBg">#E3F2FD</color>
+
+    <color name="colorStatusDelivered">#2E7D32</color>
+    <color name="colorStatusDeliveredBg">#E8F5E9</color>
+
+    <color name="colorStatusCancelled">#C62828</color>
+    <color name="colorStatusCancelledBg">#FFEBEE</color>
+
+    <color name="colorSuccess">#2E7D32</color>
+    <color name="colorWarning">#F59316</color>
+    <color name="colorInfo">#1976D2</color>
+    <color name="colorRating">#F59316</color>
+    <color name="colorFavorite">#E91E63</color>
+</resources>

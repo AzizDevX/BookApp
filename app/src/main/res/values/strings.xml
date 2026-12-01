@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">BookApp</string>
+
+    <!-- Auth -->
+    <string name="hint_email">Email Address</string>
+    <string name="hint_password">Password</string>
+    <string name="hint_full_name">Full Name</string>
+    <string name="hint_phone">Phone Number</string>
+    <string name="hint_confirm_password">Confirm Password</string>
+    <string name="hint_date_of_birth">Date of Birth</string>
+    <string name="btn_login">Login</string>
+    <string name="btn_register">Register</string>
+    <string name="btn_google_login">Continue with Google</string>
+    <string name="btn_face_id">Continue with Face ID</string>
+    <string name="btn_send_reset">Send Reset Link</string>
+    <string name="lbl_forgot_password">Forgot Password?</string>
+    <string name="lbl_no_account">Don\'t have an account? </string>
+    <string name="lbl_register_link">Register</string>
+    <string name="lbl_have_account">Already have an account? </string>
+    <string name="lbl_login_link">Login</string>
+    <string name="lbl_or">OR</string>
+    <string name="lbl_welcome_back">Welcome Back!</string>
+    <string name="lbl_create_account">Create Account</string>
+    <string name="lbl_tagline">Your library in your hands</string>
+    <string name="lbl_login_subtitle">Login to access your library</string>
+    <string name="lbl_create_subtitle">Join thousands of book lovers</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_discover">Discover</string>
+    <string name="nav_cart">Cart</string>
+    <string name="nav_orders">Orders</string>
+    <string name="nav_profile">Profile</string>
+
+    <!-- Home -->
+    <string name="hint_search_books">Search books, authors…</string>
+    <string name="lbl_featured_books">Featured Books</string>
+    <string name="lbl_new_arrivals">New Arrivals</string>
+    <string name="lbl_see_all">See All</string>
+    <string name="lbl_good_morning">Good morning</string>
+    <string name="lbl_good_afternoon">Good afternoon</string>
+    <string name="lbl_good_evening">Good evening</string>
+
+    <!-- Categories -->
+    <string name="cat_all">All</string>
+    <string name="cat_fiction">Fiction</string>
+    <string name="cat_science">Science</string>
+    <string name="cat_history">History</string>
+    <string name="cat_art">Art</string>
+    <string name="cat_kids">Kids</string>
+    <string name="cat_romance">Romance</string>
+    <string name="cat_tech">Technology</string>
+
+    <!-- Book / Cart -->
+    <string name="lbl_add_to_cart">Add to Cart</string>
+    <string name="lbl_buy_now">Buy Now</string>
+    <string name="lbl_description">Description</string>
+    <string name="lbl_pages">Pages</string>
+    <string name="lbl_language_book">Language</string>
+    <string name="lbl_category">Category</string>
+    <string name="lbl_rating">Rating</string>
+    <string name="lbl_cart">Cart</string>
+    <string name="lbl_panier">Cart</string>
+    <string name="lbl_empty_cart">Your cart is empty</string>
+    <string name="btn_browse_books">Browse Books</string>
+    <string name="lbl_order_summary">Order Summary</string>
+    <string name="lbl_items">Items</string>
+    <string name="lbl_delivery">Delivery</string>
+    <string name="lbl_total">Total</string>
+    <string name="btn_checkout">Proceed to Checkout</string>
+    <string name="lbl_remove">Remove</string>
+    <string name="lbl_quantity">Qty</string>
+    <string name="lbl_free">Free</string>
+    <string name="hint_card_number">Card Number</string>
+    <string name="hint_expiry">MM/YY</string>
+    <string name="hint_cvv">CVV</string>
+    <string name="lbl_add_address">Add Address</string>
+    <string name="lbl_change">Change</string>
+
+    <!-- Checkout / Order Confirmation -->
+    <string name="lbl_delivery_address">Delivery Address</string>
+    <string name="lbl_payment_method">Payment Method</string>
+    <string name="lbl_cash_on_delivery">Cash on Delivery</string>
+    <string name="lbl_credit_card">Credit Card</string>
+    <string name="btn_place_order">Place Order</string>
+    <string name="lbl_order_placed">Order Placed!</string>
+    <string name="lbl_order_success_msg">Your order has been placed successfully.</string>
+    <string name="btn_track_order">Track My Order</string>
+    <string name="btn_continue_shopping">Continue Shopping</string>
+
+    <!-- Orders -->
+    <string name="lbl_my_orders">My Orders</string>
+    <string name="lbl_all">All</string>
+    <string name="lbl_active">Active</string>
+    <string name="lbl_completed">Completed</string>
+    <string name="lbl_no_orders">No orders yet</string>
+    <string name="btn_shop_now">Shop Now</string>
+    <string name="lbl_order_status">Order Status</string>
+    <string name="lbl_pending">Pending</string>
+    <string name="lbl_processing">Processing</string>
+    <string name="lbl_shipped">Shipped</string>
+    <string name="lbl_out_for_delivery">Out for Delivery</string>
+    <string name="lbl_delivered">Delivered</string>
+    <string name="lbl_cancelled">Cancelled</string>
+    <string name="lbl_delivery_info">Delivery Information</string>
+    <string name="lbl_estimated_delivery">Estimated Delivery</string>
+    <string name="lbl_order_items">Order Items</string>
+    <string name="lbl_price_summary">Price Summary</string>
+    <string name="lbl_subtotal">Subtotal</string>
+    <string name="lbl_delivery_fee">Delivery Fee</string>
+    <string name="lbl_payment">Payment</string>
+    <string name="lbl_payment_status">Payment Status</string>
+    <string name="lbl_order_number">Order</string>
+    <string name="lbl_items_count">items</string>
+    <string name="lbl_more_items">more</string>
+
+    <!-- Profile -->
+    <string name="lbl_profile">Profile</string>
+    <string name="lbl_edit_profile">Edit Profile</string>
+    <string name="lbl_my_addresses">My Addresses</string>
+    <string name="lbl_payment_methods">Payment Methods</string>
+    <string name="lbl_notifications">Notifications</string>
+    <string name="lbl_language">Language</string>
+    <string name="lbl_settings">Settings</string>
+    <string name="lbl_help_support">Help &amp; Support</string>
+    <string name="lbl_about_app">About App</string>
+    <string name="lbl_privacy_policy">Privacy Policy</string>
+    <string name="btn_logout">Logout</string>
+    <string name="lbl_orders_count">Orders</string>
+    <string name="lbl_wishlist_count">Wishlist</string>
+    <string name="lbl_reviews_count">Reviews</string>
+    <string name="lbl_change_photo">Change Photo</string>
+    <string name="lbl_gender">Gender</string>
+    <string name="lbl_date_of_birth">Date of Birth</string>
+    <string name="lbl_security">Security</string>
+    <string name="lbl_change_password">Change Password</string>
+    <string name="lbl_connected_accounts">Connected Accounts</string>
+    <string name="btn_save_changes">Save Changes</string>
+    <string name="lbl_theme">Theme</string>
+    <string name="lbl_dark_mode">Dark Mode</string>
+    <string name="lbl_biometric">Face ID / Fingerprint</string>
+    <string name="lbl_two_factor">Two-Factor Authentication</string>
+    <string name="lbl_app_version">App Version</string>
+    <string name="lbl_rate_app">Rate the App</string>
+    <string name="lbl_terms">Terms of Service</string>
+    <string name="btn_delete_account">Delete Account</string>
+    <string name="lbl_select_language">Select Language</string>
+    <string name="lbl_english">English</string>
+    <string name="lbl_french">Français</string>
+    <string name="btn_confirm">Confirm</string>
+    <string name="lbl_wishlist">My Wishlist</string>
+    <string name="lbl_no_wishlist">No saved books yet</string>
+    <string name="lbl_male">Male</string>
+    <string name="lbl_female">Female</string>
+    <string name="lbl_other">Other</string>
+    <string name="lbl_general">General</string>
+    <string name="lbl_privacy">Privacy</string>
+    <string name="lbl_account">Account</string>
+    <string name="lbl_about">About</string>
+    <string name="lbl_notification_badge">New notification</string>
+
+    <!-- Discover / Search -->
+    <string name="lbl_no_books">No books found</string>
+    <string name="lbl_search_results">Search Results</string>
+    <string name="lbl_filter">Filter</string>
+    <string name="lbl_sort">Sort</string>
+    <string name="lbl_in_stock">In Stock</string>
+    <string name="lbl_out_of_stock">Out of Stock</string>
+
+    <!-- Currency -->
+    <string name="lbl_dzd">DZD</string>
+    <string name="lbl_currency_format">%1$s DZD</string>
+
+    <!-- Book detail & placeholders -->
+    <string name="cd_book_cover">Book cover</string>
+    <string name="cd_back">Back</string>
+    <string name="placeholder_book_title">Book Title</string>
+    <string name="cd_author_icon">Author icon</string>
+    <string name="placeholder_author">Author Name</string>
+    <string name="placeholder_price">0.00 DZD</string>
+    <string name="placeholder_description">Book description goes here…</string>
+    <string name="lbl_read_more">Read More</string>
+    <string name="cd_share_book">Share book</string>
+    <string name="cd_notification_bell">Notification bell</string>
+
+    <!-- Auth Validation & Biometric -->
+    <string name="err_field_required">This field is required</string>
+    <string name="err_invalid_email">Please enter a valid email address</string>
+    <string name="err_password_short">Password must be at least 6 characters</string>
+    <string name="err_password_mismatch">Passwords do not match</string>
+    <string name="err_invalid_credentials">Invalid email or password</string>
+    <string name="msg_reset_sent">Password reset link sent to your email</string>
+    <string name="msg_login_success">Welcome back!</string>
+    <string name="msg_register_success">Account created successfully!</string>
+    <string name="lbl_biometric_title">Face ID / Biometric Login</string>
+    <string name="lbl_biometric_subtitle">Verify your identity to sign in to BookApp</string>
+    <string name="lbl_cancel">Cancel</string>
+    <string name="msg_biometric_not_available">Biometric authentication is not set up on this device</string>
+    <string name="msg_biometric_enable_first">Please log in once with your email or Google to enable Face ID</string>
+    <string name="msg_google_not_configured">Google Sign-In demo mode active (configure Web Client ID for production)</string>
+    <string name="lbl_no_orders_subtitle">Your orders will appear here once you place them</string>
+    <string name="placeholder_category">Category</string>
+</resources>

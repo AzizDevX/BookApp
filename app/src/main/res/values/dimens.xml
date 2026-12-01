@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="padding_small">8dp</dimen>
+    <dimen name="padding_medium">16dp</dimen>
+    <dimen name="padding_large">24dp</dimen>
+    
+    <dimen name="margin_small">8dp</dimen>
+    <dimen name="margin_medium">16dp</dimen>
+    <dimen name="margin_large">24dp</dimen>
+    
+    <dimen name="card_radius">12dp</dimen>
+    <dimen name="button_radius">8dp</dimen>
+    <dimen name="input_radius">8dp</dimen>
+    
+    <dimen name="book_cover_small_width">80dp</dimen>
+    <dimen name="book_cover_small_height">110dp</dimen>
+    <dimen name="book_cover_medium_width">120dp</dimen>
+    <dimen name="book_cover_medium_height">160dp</dimen>
+    
+    <dimen name="profile_image_size">90dp</dimen>
+    <dimen name="profile_image_size_edit">100dp</dimen>
+    
+    <dimen name="bottom_nav_height">60dp</dimen>
+    <dimen name="toolbar_height">56dp</dimen>
+</resources>

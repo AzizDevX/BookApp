@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/nav_home">
+
+    <!-- Bottom Navigation Destinations -->
+    <fragment
+        android:id="@+id/nav_home"
+        android:name="com.example.book.ui.home.HomeFragment"
+        android:label="@string/nav_home"
+        tools:layout="@layout/fragment_home">
+        <action
+            android:id="@+id/action_home_to_bookDetail"
+            app:destination="@id/bookDetailActivity" />
+        <action
+            android:id="@+id/action_home_to_notifications"
+            app:destination="@id/notificationsActivity" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/nav_discover"
+        android:name="com.example.book.ui.discover.DiscoverFragment"
+        android:label="@string/nav_discover"
+        tools:layout="@layout/fragment_discover">
+        <action
+            android:id="@+id/action_discover_to_bookDetail"
+            app:destination="@id/bookDetailActivity" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/nav_cart"
+        android:name="com.example.book.ui.cart.CartFragment"
+        android:label="@string/nav_cart"
+        tools:layout="@layout/fragment_cart">
+        <action
+            android:id="@+id/action_cart_to_checkout"
+            app:destination="@id/checkoutActivity" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/nav_orders"
+        android:name="com.example.book.ui.orders.OrdersFragment"
+        android:label="@string/nav_orders"
+        tools:layout="@layout/fragment_orders">
+        <action
+            android:id="@+id/action_orders_to_orderDetail"
+            app:destination="@id/orderDetailActivity" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/nav_profile"
+        android:name="com.example.book.ui.profile.ProfileFragment"
+        android:label="@string/nav_profile"
+        tools:layout="@layout/fragment_profile">
+        <action
+            android:id="@+id/action_profile_to_editProfile"
+            app:destination="@id/editProfileActivity" />
+        <action
+            android:id="@+id/action_profile_to_settings"
+            app:destination="@id/settingsActivity" />
+        <action
+            android:id="@+id/action_profile_to_addresses"
+            app:destination="@id/addressesActivity" />
+        <action
+            android:id="@+id/action_profile_to_wishlist"
+            app:destination="@id/wishlistActivity" />
+    </fragment>
+
+    <!-- Activity Destinations -->
+    <activity
+        android:id="@+id/bookDetailActivity"
+        android:name="com.example.book.ui.home.BookDetailActivity"
+        android:label="Book Details"
+        tools:layout="@layout/activity_book_detail">
+        <argument
+            android:name="bookId"
+            app:argType="string" />
+    </activity>
+
+    <activity
+        android:id="@+id/checkoutActivity"
+        android:name="com.example.book.ui.cart.CheckoutActivity"
+        android:label="Checkout"
+        tools:layout="@layout/activity_checkout" />
+
+    <activity
+        android:id="@+id/orderSuccessActivity"
+        android:name="com.example.book.ui.cart.OrderSuccessActivity"
+        android:label="Order Placed"
+        tools:layout="@layout/activity_order_success" />
+
+    <activity
+        android:id="@+id/orderDetailActivity"
+        android:name="com.example.book.ui.orders.OrderDetailActivity"
+        android:label="Order Details"
+        tools:layout="@layout/activity_order_detail">
+        <argument
+            android:name="orderId"
+            app:argType="string" />
+    </activity>
+
+    <activity
+        android:id="@+id/editProfileActivity"
+        android:name="com.example.book.ui.profile.EditProfileActivity"
+        android:label="Edit Profile"
+        tools:layout="@layout/activity_edit_profile" />
+
+    <activity
+        android:id="@+id/settingsActivity"
+        android:name="com.example.book.ui.profile.SettingsActivity"
+        android:label="Settings"
+        tools:layout="@layout/activity_settings" />
+
+    <activity
+        android:id="@+id/addressesActivity"
+        android:name="com.example.book.ui.profile.AddressesActivity"
+        android:label="My Addresses"
+        tools:layout="@layout/activity_addresses" />
+
+    <activity
+        android:id="@+id/addAddressActivity"
+        android:name="com.example.book.ui.profile.AddAddressActivity"
+        android:label="Add Address"
+        tools:layout="@layout/activity_add_address" />
+
+    <activity
+        android:id="@+id/notificationsActivity"
+        android:name="com.example.book.ui.profile.NotificationsActivity"
+        android:label="Notifications"
+        tools:layout="@layout/activity_notifications" />
+
+    <activity
+        android:id="@+id/wishlistActivity"
+        android:name="com.example.book.ui.profile.WishlistActivity"
+        android:label="Wishlist"
+        tools:layout="@layout/activity_wishlist" />
+
+</navigation>

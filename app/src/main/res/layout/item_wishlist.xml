@@ -5,8 +5,11 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginHorizontal="8dp"
-    android:layout_marginVertical="4dp"
-    app:cardCornerRadius="12dp"
+    android:layout_marginVertical="5dp"
+    android:clickable="true"
+    android:focusable="true"
+    android:foreground="?attr/selectableItemBackground"
+    app:cardCornerRadius="14dp"
     app:cardElevation="2dp"
     app:cardBackgroundColor="@color/colorSurface"
     app:strokeWidth="1dp"
@@ -24,8 +27,9 @@
             android:layout_width="70dp"
             android:layout_height="95dp"
             android:scaleType="centerCrop"
-            android:src="@drawable/ic_book"
-            android:background="#E8EAF6" />
+            android:contentDescription="@string/cd_book_cover"
+            android:src="@drawable/ic_book_logo"
+            android:background="@color/colorPrimaryLight" />
 
         <LinearLayout
             android:layout_width="0dp"
@@ -69,10 +73,13 @@
                 android:layout_width="wrap_content"
                 android:layout_height="36dp"
                 android:layout_marginTop="8dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
                 android:text="@string/lbl_add_to_cart"
+                android:textColor="@color/colorWhite"
                 android:textSize="12sp"
-                android:backgroundTint="@color/colorPrimary"
-                app:cornerRadius="6dp" />
+                app:backgroundTint="@color/colorAccent"
+                app:cornerRadius="8dp" />
         </LinearLayout>
 
         <ImageButton

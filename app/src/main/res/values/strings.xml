@@ -128,7 +128,7 @@
     <string name="lbl_privacy_policy">Privacy Policy</string>
     <string name="btn_logout">Logout</string>
     <string name="lbl_orders_count">Orders</string>
-    <string name="lbl_wishlist_count">Wishlist</string>
+    <string name="lbl_wishlist_count">Favorites</string>
     <string name="lbl_reviews_count">Reviews</string>
     <string name="lbl_change_photo">Change Photo</string>
     <string name="lbl_gender">Gender</string>
@@ -149,8 +149,8 @@
     <string name="lbl_english">English</string>
     <string name="lbl_french">Français</string>
     <string name="btn_confirm">Confirm</string>
-    <string name="lbl_wishlist">My Wishlist</string>
-    <string name="lbl_no_wishlist">No saved books yet</string>
+    <string name="lbl_wishlist">My Favorites</string>
+    <string name="lbl_no_wishlist">No favorite books yet</string>
     <string name="lbl_male">Male</string>
     <string name="lbl_female">Female</string>
     <string name="lbl_other">Other</string>
@@ -209,6 +209,41 @@
     <string name="msg_profile_saved">Profile saved successfully!</string>
     <string name="lbl_connected">Connected</string>
     <string name="lbl_not_connected">Not connected</string>
+
+    <!-- Shipping Tunisia & Cash on Delivery -->
+    <string name="lbl_cash_on_delivery_desc">Pay in cash when your order arrives at your door</string>
+    <string name="lbl_shipping_tunisia_note">Shipping available across all 24 governorates of Tunisia</string>
+    <string name="hint_street_address">Street Address</string>
+    <string name="hint_city">City</string>
+    <string name="hint_governorate">Governorate (Tunisia)</string>
+    <string name="lbl_set_default_address">Set as default delivery address</string>
+    <string name="btn_save_address">Save Address</string>
+    <string name="lbl_default">Default</string>
+    <string name="lbl_set_default">Set as Default</string>
+    <string name="lbl_no_addresses">No shipping addresses yet</string>
+    <string name="lbl_no_addresses_sub">Add a delivery address in Tunisia</string>
+    <string name="lbl_address_type">Address Type</string>
+    <string name="lbl_home">Home</string>
+    <string name="lbl_work">Work</string>
+    <string name="lbl_edit_address">Edit Address</string>
+    <string name="msg_address_saved">Address saved!</string>
+    <string name="msg_address_deleted">Address removed</string>
+    <string name="msg_default_address_updated">Default address updated</string>
+    <string name="lbl_delete_address_title">Delete Address</string>
+    <string name="lbl_delete_address_msg">Are you sure you want to remove this address?</string>
+    <string name="lbl_delete">Delete</string>
+    <string name="err_select_governorate">Please select a Tunisia governorate</string>
+
+    <!-- Email Verification & Anti-Spam Cooldown -->
+    <string name="lbl_verify_email_title">Verify Your Email</string>
+    <string name="lbl_verify_email_desc">We sent a verification link to %1$s. Open your inbox, click the link, then tap Continue.</string>
+    <string name="btn_verify_continue">I\'ve Verified — Continue</string>
+    <string name="btn_resend_email">Resend Email</string>
+    <string name="btn_resend_in">Resend in %1$ds</string>
+    <string name="err_email_not_verified">Email not verified yet. Please click the link in your inbox.</string>
+    <string name="msg_verification_resent">Verification email resent!</string>
+    <string name="msg_reset_sent_if_valid">If this email is valid, you will receive a password reset link.</string>
+    <string name="msg_wait_cooldown">Please wait %1$ds before resending again</string>
     <string name="lbl_no_orders_subtitle">Your orders will appear here once you place them</string>
     <string name="placeholder_category">Category</string>
 </resources>

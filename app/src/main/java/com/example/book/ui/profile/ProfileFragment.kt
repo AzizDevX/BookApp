@@ -8,12 +8,15 @@ import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.bumptech.glide.Glide
+import com.example.book.MainActivity
 import com.example.book.R
 import com.example.book.data.FirebaseRepository
 import com.example.book.databinding.FragmentProfileBinding
 import com.example.book.model.User
 import com.example.book.ui.auth.LoginActivity
+import com.example.book.util.LocaleHelper
 import com.example.book.util.SessionManager
+import com.google.firebase.firestore.ListenerRegistration
 import kotlinx.coroutines.launch
 
 class ProfileFragment : Fragment() {
@@ -21,6 +24,7 @@ class ProfileFragment : Fragment() {
     private var _binding: FragmentProfileBinding? = null
     private val binding get() = _binding!!
     private lateinit var sessionManager: SessionManager
+    private var favoritesListener: ListenerRegistration? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -42,6 +46,28 @@ class ProfileFragment : Fragment() {
         binding.rowEditProfile.setOnClickListener(openEditProfile)
         binding.ivEditAvatar.setOnClickListener(openEditProfile)
         binding.ivAvatar.setOnClickListener(openEditProfile)
+
+        val openOrders = View.OnClickListener {
+            (activity as? MainActivity)?.switchTab(R.id.nav_orders)
+        }
+        binding.rowOrders.setOnClickListener(openOrders)
+        binding.statOrders.setOnClickListener(openOrders)
+
+        val openFavorites = View.OnClickListener {
+            startActivity(Intent(requireContext(), WishlistActivity::class.java))
+        }
+        binding.rowFavorites.setOnClickListener(openFavorites)
+        binding.statFavorites.setOnClickListener(openFavorites)
+
+        binding.rowAddresses.setOnClickListener {
+            startActivity(Intent(requireContext(), AddressesActivity::class.java))
+        }
+
+        binding.tvCurrentLanguage.text = if (LocaleHelper.getLanguage(requireContext()) == "fr") {
+            getString(R.string.lbl_french)
+        } else {
+            getString(R.string.lbl_english)
+        }
 
         binding.btnLogout.setOnClickListener {
             FirebaseRepository.logout()
@@ -68,7 +94,19 @@ class ProfileFragment : Fragment() {
                     }
                 }
             }
+            favoritesListener?.remove()
+            favoritesListener = FirebaseRepository.listenToFavorites(uid) { favorites ->
+                if (_binding != null) {
+                    binding.tvWishlistCount.text = favorites.size.toString()
+                }
+            }
         }
+    }
+
+    override fun onPause() {
+        super.onPause()
+        favoritesListener?.remove()
+        favoritesListener = null
     }
 
     private fun bindUser(user: User) {

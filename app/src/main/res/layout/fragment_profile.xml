@@ -19,7 +19,7 @@
             android:orientation="vertical"
             android:paddingBottom="24dp">
 
-            <!-- Clean Top Profile Header (White/Minimalist like mockup) -->
+            <!-- Clean Top Profile Header -->
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:id="@+id/layout_profile_header"
                 android:layout_width="match_parent"
@@ -41,7 +41,7 @@
                     app:layout_constraintTop_toTopOf="parent"
                     app:tint="@color/colorPrimary" />
 
-                <!-- Circular Avatar with Soft Ring -->
+                <!-- Circular Avatar -->
                 <com.google.android.material.imageview.ShapeableImageView
                     android:id="@+id/iv_avatar"
                     android:layout_width="92dp"
@@ -59,7 +59,7 @@
                     app:strokeColor="@color/colorPrimaryLight"
                     app:strokeWidth="3dp" />
 
-                <!-- Edit Camera/Pencil Badge -->
+                <!-- Edit Camera Badge -->
                 <ImageView
                     android:id="@+id/iv_edit_avatar"
                     android:layout_width="28dp"
@@ -102,7 +102,7 @@
 
             </androidx.constraintlayout.widget.ConstraintLayout>
 
-            <!-- Stats Row Card -->
+            <!-- Stats Row Card (Orders | Favorites | Reviews with Icons) -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/card_stats"
                 android:layout_width="match_parent"
@@ -123,20 +123,32 @@
 
                     <!-- Orders -->
                     <LinearLayout
+                        android:id="@+id/stat_orders"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
+                        android:background="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
                         android:gravity="center"
                         android:orientation="vertical">
+
+                        <ImageView
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:layout_marginBottom="4dp"
+                            android:contentDescription="@string/lbl_orders_count"
+                            android:src="@drawable/ic_orders"
+                            app:tint="@color/colorPrimary" />
 
                         <TextView
                             android:id="@+id/tv_orders_count"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:text="0"
                             android:textColor="@color/colorTextPrimary"
                             android:textSize="18sp"
-                            android:textStyle="bold"
-                            tools:text="12" />
+                            android:textStyle="bold" />
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -148,26 +160,38 @@
 
                     <View
                         android:layout_width="1dp"
-                        android:layout_height="34dp"
+                        android:layout_height="44dp"
                         android:layout_gravity="center_vertical"
                         android:background="@color/colorDividerLight" />
 
-                    <!-- Wishlist -->
+                    <!-- Favorites -->
                     <LinearLayout
+                        android:id="@+id/stat_favorites"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
+                        android:background="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
                         android:gravity="center"
                         android:orientation="vertical">
+
+                        <ImageView
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:layout_marginBottom="4dp"
+                            android:contentDescription="@string/lbl_wishlist_count"
+                            android:src="@drawable/ic_heart"
+                            app:tint="@color/colorPrimary" />
 
                         <TextView
                             android:id="@+id/tv_wishlist_count"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:text="0"
                             android:textColor="@color/colorTextPrimary"
                             android:textSize="18sp"
-                            android:textStyle="bold"
-                            tools:text="42" />
+                            android:textStyle="bold" />
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -179,26 +203,35 @@
 
                     <View
                         android:layout_width="1dp"
-                        android:layout_height="34dp"
+                        android:layout_height="44dp"
                         android:layout_gravity="center_vertical"
                         android:background="@color/colorDividerLight" />
 
                     <!-- Reviews -->
                     <LinearLayout
+                        android:id="@+id/stat_reviews"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:gravity="center"
                         android:orientation="vertical">
 
+                        <ImageView
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:layout_marginBottom="4dp"
+                            android:contentDescription="@string/lbl_reviews_count"
+                            android:src="@drawable/ic_star"
+                            app:tint="@color/colorPrimary" />
+
                         <TextView
                             android:id="@+id/tv_reviews_count"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:text="0"
                             android:textColor="@color/colorTextPrimary"
                             android:textSize="18sp"
-                            android:textStyle="bold"
-                            tools:text="4.8" />
+                            android:textStyle="bold" />
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -280,6 +313,90 @@
                         android:layout_marginHorizontal="16dp"
                         android:background="@color/colorDividerLight" />
 
+                    <!-- My Orders Row -->
+                    <LinearLayout
+                        android:id="@+id/row_orders"
+                        android:layout_width="match_parent"
+                        android:layout_height="52dp"
+                        android:background="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="16dp">
+
+                        <ImageView
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:contentDescription="@string/lbl_my_orders"
+                            android:src="@drawable/ic_orders"
+                            app:tint="@color/colorPrimary" />
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="14dp"
+                            android:layout_weight="1"
+                            android:text="@string/lbl_my_orders"
+                            android:textColor="@color/colorTextPrimary"
+                            android:textSize="15sp" />
+
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_chevron_right"
+                            app:tint="@color/colorTextHint" />
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginHorizontal="16dp"
+                        android:background="@color/colorDividerLight" />
+
+                    <!-- My Favorites Row -->
+                    <LinearLayout
+                        android:id="@+id/row_favorites"
+                        android:layout_width="match_parent"
+                        android:layout_height="52dp"
+                        android:background="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="16dp">
+
+                        <ImageView
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:contentDescription="@string/lbl_wishlist"
+                            android:src="@drawable/ic_heart"
+                            app:tint="@color/colorPrimary" />
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="14dp"
+                            android:layout_weight="1"
+                            android:text="@string/lbl_wishlist"
+                            android:textColor="@color/colorTextPrimary"
+                            android:textSize="15sp" />
+
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_chevron_right"
+                            app:tint="@color/colorTextHint" />
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginHorizontal="16dp"
+                        android:background="@color/colorDividerLight" />
+
                     <!-- Edit Profile Row -->
                     <LinearLayout
                         android:id="@+id/row_edit_profile"
@@ -322,7 +439,7 @@
                         android:layout_marginHorizontal="16dp"
                         android:background="@color/colorDividerLight" />
 
-                    <!-- My Addresses Row -->
+                    <!-- My Addresses Row (Tunisia Shipping) -->
                     <LinearLayout
                         android:id="@+id/row_addresses"
                         android:layout_width="match_parent"
@@ -347,48 +464,6 @@
                             android:layout_marginStart="14dp"
                             android:layout_weight="1"
                             android:text="@string/lbl_my_addresses"
-                            android:textColor="@color/colorTextPrimary"
-                            android:textSize="15sp" />
-
-                        <ImageView
-                            android:layout_width="18dp"
-                            android:layout_height="18dp"
-                            android:contentDescription="@null"
-                            android:src="@drawable/ic_chevron_right"
-                            app:tint="@color/colorTextHint" />
-                    </LinearLayout>
-
-                    <View
-                        android:layout_width="match_parent"
-                        android:layout_height="1dp"
-                        android:layout_marginHorizontal="16dp"
-                        android:background="@color/colorDividerLight" />
-
-                    <!-- Payment Methods Row -->
-                    <LinearLayout
-                        android:id="@+id/row_payment"
-                        android:layout_width="match_parent"
-                        android:layout_height="52dp"
-                        android:background="?attr/selectableItemBackground"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal"
-                        android:paddingHorizontal="16dp">
-
-                        <ImageView
-                            android:layout_width="22dp"
-                            android:layout_height="22dp"
-                            android:contentDescription="@string/lbl_payment_methods"
-                            android:src="@drawable/ic_payment"
-                            app:tint="@color/colorPrimary" />
-
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="14dp"
-                            android:layout_weight="1"
-                            android:text="@string/lbl_payment_methods"
                             android:textColor="@color/colorTextPrimary"
                             android:textSize="15sp" />
 
@@ -529,7 +604,7 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Outlined Red Logout Button (matching mockup) -->
+            <!-- Outlined Red Logout Button -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_logout"
                 style="@style/Widget.Material3.Button.OutlinedButton"

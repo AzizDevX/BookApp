@@ -157,7 +157,7 @@
 
             </androidx.cardview.widget.CardView>
 
-            <!-- SECTION 3: Payment Method -->
+            <!-- SECTION 3: Payment Method (Cash on Delivery Only) -->
             <androidx.cardview.widget.CardView
                 android:id="@+id/card_payment_method"
                 android:layout_width="match_parent"
@@ -183,118 +183,44 @@
                         android:textSize="15sp"
                         android:textStyle="bold" />
 
-                    <RadioGroup
-                        android:id="@+id/rg_payment_method"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical">
-
-                        <com.google.android.material.radiobutton.MaterialRadioButton
-                            android:id="@+id/rb_cash_on_delivery"
-                            android:layout_width="match_parent"
-                            android:layout_height="48dp"
-                            android:checked="true"
-                            android:text="@string/lbl_cash_on_delivery"
-                            android:textColor="@color/text_primary"
-                            android:textSize="14sp" />
-
-                        <com.google.android.material.radiobutton.MaterialRadioButton
-                            android:id="@+id/rb_credit_card"
-                            android:layout_width="match_parent"
-                            android:layout_height="48dp"
-                            android:text="@string/lbl_credit_card"
-                            android:textColor="@color/text_primary"
-                            android:textSize="14sp" />
-
-                    </RadioGroup>
-
-                    <!-- Credit Card Fields (shown when credit card selected) -->
                     <LinearLayout
-                        android:id="@+id/layout_credit_card_fields"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:orientation="vertical"
-                        android:visibility="gone"
-                        tools:visibility="visible">
+                        android:background="@drawable/bg_info_box"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:padding="12dp">
 
-                        <!-- Card Number -->
-                        <com.google.android.material.textfield.TextInputLayout
-                            android:id="@+id/til_card_number"
-                            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginBottom="12dp"
-                            android:hint="@string/hint_card_number"
-                            app:boxCornerRadiusBottomEnd="8dp"
-                            app:boxCornerRadiusBottomStart="8dp"
-                            app:boxCornerRadiusTopEnd="8dp"
-                            app:boxCornerRadiusTopStart="8dp"
-                            app:startIconDrawable="@drawable/ic_credit_card">
+                        <ImageView
+                            android:layout_width="28dp"
+                            android:layout_height="28dp"
+                            android:contentDescription="@string/lbl_cash_on_delivery"
+                            android:src="@drawable/ic_cash"
+                            app:tint="@color/colorPrimary" />
 
-                            <com.google.android.material.textfield.TextInputEditText
-                                android:id="@+id/et_card_number"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:inputType="number"
-                                android:maxLength="19" />
-
-                        </com.google.android.material.textfield.TextInputLayout>
-
-                        <!-- Expiry + CVV Row -->
                         <LinearLayout
-                            android:layout_width="match_parent"
+                            android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:orientation="horizontal">
+                            android:layout_marginStart="12dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
 
-                            <!-- Expiry -->
-                            <com.google.android.material.textfield.TextInputLayout
-                                android:id="@+id/til_expiry"
-                                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-                                android:layout_width="0dp"
+                            <TextView
+                                android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:layout_marginEnd="8dp"
-                                android:layout_weight="1"
-                                android:hint="@string/hint_expiry"
-                                app:boxCornerRadiusBottomEnd="8dp"
-                                app:boxCornerRadiusBottomStart="8dp"
-                                app:boxCornerRadiusTopEnd="8dp"
-                                app:boxCornerRadiusTopStart="8dp">
+                                android:text="@string/lbl_cash_on_delivery"
+                                android:textColor="@color/text_primary"
+                                android:textSize="14sp"
+                                android:textStyle="bold" />
 
-                                <com.google.android.material.textfield.TextInputEditText
-                                    android:id="@+id/et_expiry"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:inputType="number"
-                                    android:maxLength="5" />
-
-                            </com.google.android.material.textfield.TextInputLayout>
-
-                            <!-- CVV -->
-                            <com.google.android.material.textfield.TextInputLayout
-                                android:id="@+id/til_cvv"
-                                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-                                android:layout_width="0dp"
+                            <TextView
+                                android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:hint="@string/hint_cvv"
-                                app:boxCornerRadiusBottomEnd="8dp"
-                                app:boxCornerRadiusBottomStart="8dp"
-                                app:boxCornerRadiusTopEnd="8dp"
-                                app:boxCornerRadiusTopStart="8dp"
-                                app:passwordToggleEnabled="true">
-
-                                <com.google.android.material.textfield.TextInputEditText
-                                    android:id="@+id/et_cvv"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:inputType="numberPassword"
-                                    android:maxLength="4" />
-
-                            </com.google.android.material.textfield.TextInputLayout>
-
+                                android:layout_marginTop="2dp"
+                                android:text="@string/lbl_cash_on_delivery_desc"
+                                android:textColor="@color/text_secondary"
+                                android:textSize="12sp" />
                         </LinearLayout>
-
                     </LinearLayout>
 
                 </LinearLayout>

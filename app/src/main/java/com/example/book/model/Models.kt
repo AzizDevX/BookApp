@@ -57,3 +57,18 @@ data class Order(
     val paymentMethod: String = "CASH_ON_DELIVERY",
     val createdAt: Long = System.currentTimeMillis()
 )
+
+data class Address(
+    val id: String = "",
+    val label: String = "Home",
+    val fullName: String = "",
+    val phone: String = "",
+    val street: String = "",
+    val city: String = "",
+    val governorate: String = "",
+    val country: String = "Tunisia",
+    val isDefault: Boolean = false,
+    val createdAt: Long = System.currentTimeMillis()
+) {
+    fun formattedSummary(): String = "$street, $city, $governorate, $country"
+}

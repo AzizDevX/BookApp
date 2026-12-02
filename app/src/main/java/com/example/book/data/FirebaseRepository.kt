@@ -1,5 +1,6 @@
 package com.example.book.data
 
+import com.example.book.model.Address
 import com.example.book.model.Book
 import com.example.book.model.Order
 import com.example.book.model.OrderStatus
@@ -240,6 +241,181 @@ object FirebaseRepository {
                 }
                 onUpdate(orders)
             }
+    }
+
+    /**
+     * Real-time listener for the user's favorite books (`users/{uid}/favorites`).
+     * Teammates' Books/Home screens write to this subcollection; Profile/Favorites reads it live.
+     */
+    fun listenToFavorites(userId: String, onUpdate: (List<Book>) -> Unit): ListenerRegistration {
+        return db.collection(COL_USERS)
+            .document(userId)
+            .collection("favorites")
+            .addSnapshotListener { snapshot, _ ->
+                if (snapshot == null) return@addSnapshotListener
+                val books = snapshot.documents.map { doc ->
+                    Book(
+                        id = doc.getString("id") ?: doc.id,
+                        title = doc.getString("title") ?: "",
+                        author = doc.getString("author") ?: "",
+                        price = doc.getDouble("price") ?: 0.0,
+                        coverUrl = doc.getString("coverUrl") ?: "",
+                        description = doc.getString("description") ?: "",
+                        category = doc.getString("category") ?: "",
+                        pages = (doc.getLong("pages") ?: 0L).toInt(),
+                        language = doc.getString("language") ?: "FR",
+                        rating = (doc.getDouble("rating") ?: 4.5).toFloat(),
+                        inStock = doc.getBoolean("inStock") ?: true
+                    )
+                }
+                onUpdate(books)
+            }
+    }
+
+    suspend fun addFavorite(userId: String, book: Book): Result<Unit> = try {
+        val data = hashMapOf(
+            "id" to book.id,
+            "title" to book.title,
+            "author" to book.author,
+            "price" to book.price,
+            "coverUrl" to book.coverUrl,
+            "description" to book.description,
+            "category" to book.category,
+            "pages" to book.pages,
+            "language" to book.language,
+            "rating" to book.rating,
+            "inStock" to book.inStock,
+            "addedAt" to System.currentTimeMillis()
+        )
+        db.collection(COL_USERS).document(userId)
+            .collection("favorites").document(book.id).set(data).await()
+        Result.success(Unit)
+    } catch (e: Exception) {
+        Result.failure(e)
+    }
+
+    suspend fun removeFavorite(userId: String, bookId: String): Result<Unit> = try {
+        db.collection(COL_USERS).document(userId)
+            .collection("favorites").document(bookId).delete().await()
+        Result.success(Unit)
+    } catch (e: Exception) {
+        Result.failure(e)
+    }
+
+    suspend fun addToCart(userId: String, book: Book): Result<Unit> = try {
+        val data = hashMapOf(
+            "bookId" to book.id,
+            "title" to book.title,
+            "author" to book.author,
+            "price" to book.price,
+            "coverUrl" to book.coverUrl,
+            "quantity" to 1,
+            "addedAt" to System.currentTimeMillis()
+        )
+        db.collection(COL_USERS).document(userId)
+            .collection("cart").document(book.id).set(data, SetOptions.merge()).await()
+        Result.success(Unit)
+    } catch (e: Exception) {
+        Result.failure(e)
+    }
+
+    // ==================== Tunisia Shipping Addresses ====================
+
+    fun listenToAddresses(userId: String, onUpdate: (List<Address>) -> Unit): ListenerRegistration {
+        return db.collection(COL_USERS)
+            .document(userId)
+            .collection("addresses")
+            .addSnapshotListener { snapshot, _ ->
+                if (snapshot == null) return@addSnapshotListener
+                val addresses = snapshot.documents.map { doc ->
+                    Address(
+                        id = doc.getString("id") ?: doc.id,
+                        label = doc.getString("label") ?: "Home",
+                        fullName = doc.getString("fullName") ?: "",
+                        phone = doc.getString("phone") ?: "",
+                        street = doc.getString("street") ?: "",
+                        city = doc.getString("city") ?: "",
+                        governorate = doc.getString("governorate") ?: "",
+                        country = doc.getString("country") ?: "Tunisia",
+                        isDefault = doc.getBoolean("isDefault") ?: false,
+                        createdAt = doc.getLong("createdAt") ?: 0L
+                    )
+                }.sortedWith(
+                    compareByDescending<Address> { it.isDefault }
+                        .thenByDescending { it.createdAt }
+                )
+                onUpdate(addresses)
+            }
+    }
+
+    suspend fun saveAddress(userId: String, address: Address): Result<String> = try {
+        val colRef = db.collection(COL_USERS).document(userId).collection("addresses")
+        val existingSnap = colRef.get().await()
+
+        val docId = address.id.ifBlank { colRef.document().id }
+        val shouldBeDefault = address.isDefault || existingSnap.isEmpty ||
+            (existingSnap.size() == 1 && existingSnap.documents.first().id == docId)
+
+        val batch = db.batch()
+        if (shouldBeDefault) {
+            for (doc in existingSnap.documents) {
+                if (doc.id != docId && doc.getBoolean("isDefault") == true) {
+                    batch.update(doc.reference, "isDefault", false)
+                }
+            }
+        }
+
+        val data = hashMapOf(
+            "id" to docId,
+            "label" to address.label,
+            "fullName" to address.fullName.trim(),
+            "phone" to address.phone.trim(),
+            "street" to address.street.trim(),
+            "city" to address.city.trim(),
+            "governorate" to address.governorate.trim(),
+            "country" to "Tunisia",
+            "isDefault" to shouldBeDefault,
+            "createdAt" to if (address.createdAt > 0L) address.createdAt else System.currentTimeMillis()
+        )
+        batch.set(colRef.document(docId), data, SetOptions.merge())
+        batch.commit().await()
+        Result.success(docId)
+    } catch (e: Exception) {
+        Result.failure(e)
+    }
+
+    suspend fun setDefaultAddress(userId: String, addressId: String): Result<Unit> = try {
+        val colRef = db.collection(COL_USERS).document(userId).collection("addresses")
+        val existingSnap = colRef.get().await()
+        val batch = db.batch()
+        for (doc in existingSnap.documents) {
+            batch.update(doc.reference, "isDefault", doc.id == addressId)
+        }
+        batch.commit().await()
+        Result.success(Unit)
+    } catch (e: Exception) {
+        Result.failure(e)
+    }
+
+    suspend fun deleteAddress(userId: String, addressId: String): Result<Unit> = try {
+        val colRef = db.collection(COL_USERS).document(userId).collection("addresses")
+        val existingSnap = colRef.get().await()
+        val targetDoc = existingSnap.documents.firstOrNull { it.id == addressId }
+        val wasDefault = targetDoc?.getBoolean("isDefault") ?: false
+
+        val batch = db.batch()
+        batch.delete(colRef.document(addressId))
+
+        if (wasDefault) {
+            val nextDefault = existingSnap.documents.firstOrNull { it.id != addressId }
+            if (nextDefault != null) {
+                batch.update(nextDefault.reference, "isDefault", true)
+            }
+        }
+        batch.commit().await()
+        Result.success(Unit)
+    } catch (e: Exception) {
+        Result.failure(e)
     }
 
     fun logout() {

@@ -1,0 +1,173 @@
+package com.example.book.ui.profile
+
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.widget.ArrayAdapter
+import androidx.core.widget.doAfterTextChanged
+import androidx.lifecycle.lifecycleScope
+import com.example.book.R
+import com.example.book.data.FirebaseRepository
+import com.example.book.databinding.ActivityAddAddressBinding
+import com.example.book.model.Address
+import com.example.book.ui.base.BaseActivity
+import com.example.book.util.AppFeedback
+import com.example.book.util.SessionManager
+import kotlinx.coroutines.launch
+
+class AddAddressActivity : BaseActivity() {
+
+    override val useLightStatusBarIcons: Boolean = true
+
+    private lateinit var binding: ActivityAddAddressBinding
+    private var editingAddressId: String = ""
+    private var existingCreatedAt: Long = 0L
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        binding = ActivityAddAddressBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+        applySystemBarInsets(topView = binding.toolbarAddAddress)
+
+        binding.toolbarAddAddress.setNavigationOnClickListener { finish() }
+
+        setupGovernoratesDropdown()
+        populateInitialData()
+        setupListeners()
+    }
+
+    private fun setupGovernoratesDropdown() {
+        val adapter = ArrayAdapter(
+            this,
+            android.R.layout.simple_dropdown_item_1line,
+            TUNISIA_GOVERNORATES
+        )
+        binding.actvGovernorate.setAdapter(adapter)
+    }
+
+    private fun populateInitialData() {
+        editingAddressId = intent.getStringExtra(EXTRA_ADDRESS_ID).orEmpty()
+        existingCreatedAt = intent.getLongExtra(EXTRA_CREATED_AT, 0L)
+
+        if (editingAddressId.isNotBlank()) {
+            binding.toolbarAddAddress.title = getString(R.string.lbl_edit_address)
+            val label = intent.getStringExtra(EXTRA_LABEL) ?: "Home"
+            when (label.lowercase()) {
+                "work" -> binding.toggleAddressType.check(R.id.btn_type_work)
+                "other" -> binding.toggleAddressType.check(R.id.btn_type_other)
+                else -> binding.toggleAddressType.check(R.id.btn_type_home)
+            }
+            binding.etAddressName.setText(intent.getStringExtra(EXTRA_FULL_NAME))
+            binding.etAddressPhone.setText(intent.getStringExtra(EXTRA_PHONE))
+            binding.etAddressStreet.setText(intent.getStringExtra(EXTRA_STREET))
+            binding.etAddressCity.setText(intent.getStringExtra(EXTRA_CITY))
+            binding.actvGovernorate.setText(intent.getStringExtra(EXTRA_GOVERNORATE), false)
+            binding.cbDefaultAddress.isChecked = intent.getBooleanExtra(EXTRA_IS_DEFAULT, false)
+        } else {
+            // Pre-fill user's name and phone for fast entry
+            val user = SessionManager(this).getCurrentUser()
+            binding.etAddressName.setText(user.fullName)
+            binding.etAddressPhone.setText(user.phone)
+        }
+    }
+
+    private fun setupListeners() {
+        binding.etAddressName.doAfterTextChanged { binding.tilAddressName.error = null }
+        binding.etAddressPhone.doAfterTextChanged { binding.tilAddressPhone.error = null }
+        binding.etAddressStreet.doAfterTextChanged { binding.tilAddressStreet.error = null }
+        binding.etAddressCity.doAfterTextChanged { binding.tilAddressCity.error = null }
+        binding.actvGovernorate.setOnItemClickListener { _, _, _, _ ->
+            binding.tilAddressGovernorate.error = null
+        }
+
+        binding.btnSaveAddress.setOnClickListener { saveAddress() }
+    }
+
+    private fun saveAddress() {
+        val fullName = binding.etAddressName.text?.toString()?.trim().orEmpty()
+        val phone = binding.etAddressPhone.text?.toString()?.trim().orEmpty()
+        val street = binding.etAddressStreet.text?.toString()?.trim().orEmpty()
+        val city = binding.etAddressCity.text?.toString()?.trim().orEmpty()
+        val governorate = binding.actvGovernorate.text?.toString()?.trim().orEmpty()
+
+        var valid = true
+        if (fullName.isEmpty()) {
+            binding.tilAddressName.error = getString(R.string.err_field_required)
+            valid = false
+        }
+        if (phone.isEmpty()) {
+            binding.tilAddressPhone.error = getString(R.string.err_field_required)
+            valid = false
+        }
+        if (street.isEmpty()) {
+            binding.tilAddressStreet.error = getString(R.string.err_field_required)
+            valid = false
+        }
+        if (city.isEmpty()) {
+            binding.tilAddressCity.error = getString(R.string.err_field_required)
+            valid = false
+        }
+        if (governorate.isEmpty() || governorate !in TUNISIA_GOVERNORATES) {
+            binding.tilAddressGovernorate.error = getString(R.string.err_select_governorate)
+            valid = false
+        }
+        if (!valid) return
+
+        val label = when (binding.toggleAddressType.checkedButtonId) {
+            R.id.btn_type_work -> "Work"
+            R.id.btn_type_other -> "Other"
+            else -> "Home"
+        }
+
+        val uid = FirebaseRepository.currentUserId()
+            ?: SessionManager(this).getCurrentUser().id
+        if (uid.isBlank()) return
+
+        val address = Address(
+            id = editingAddressId,
+            label = label,
+            fullName = fullName,
+            phone = phone,
+            street = street,
+            city = city,
+            governorate = governorate,
+            country = "Tunisia",
+            isDefault = binding.cbDefaultAddress.isChecked,
+            createdAt = existingCreatedAt
+        )
+
+        binding.btnSaveAddress.isEnabled = false
+        lifecycleScope.launch {
+            FirebaseRepository.saveAddress(uid, address)
+                .onSuccess {
+                    AppFeedback.showSuccess(binding.root, getString(R.string.msg_address_saved))
+                    Handler(Looper.getMainLooper()).postDelayed({ finish() }, 700)
+                }
+                .onFailure { err ->
+                    binding.btnSaveAddress.isEnabled = true
+                    AppFeedback.showError(binding.root, err.localizedMessage ?: "Failed to save address")
+                }
+        }
+    }
+
+    companion object {
+        const val EXTRA_ADDRESS_ID = "extra_address_id"
+        const val EXTRA_LABEL = "extra_label"
+        const val EXTRA_FULL_NAME = "extra_full_name"
+        const val EXTRA_PHONE = "extra_phone"
+        const val EXTRA_STREET = "extra_street"
+        const val EXTRA_CITY = "extra_city"
+        const val EXTRA_GOVERNORATE = "extra_governorate"
+        const val EXTRA_IS_DEFAULT = "extra_is_default"
+        const val EXTRA_CREATED_AT = "extra_created_at"
+
+        val TUNISIA_GOVERNORATES = listOf(
+            "Tunis", "Ariana", "Ben Arous", "Manouba",
+            "Nabeul", "Zaghouan", "Bizerte", "Béja",
+            "Jendouba", "Kef", "Siliana", "Sousse",
+            "Monastir", "Mahdia", "Sfax", "Kairouan",
+            "Kasserine", "Sidi Bouzid", "Gabès", "Médenine",
+            "Tataouine", "Gafsa", "Tozeur", "Kebili"
+        )
+    }
+}

@@ -209,6 +209,41 @@
     <string name="msg_profile_saved">Profil enregistré avec succès !</string>
     <string name="lbl_connected">Connecté</string>
     <string name="lbl_not_connected">Non connecté</string>
+
+    <!-- Shipping Tunisia & Cash on Delivery -->
+    <string name="lbl_cash_on_delivery_desc">Payez en espèces à la réception de votre commande</string>
+    <string name="lbl_shipping_tunisia_note">Livraison disponible dans les 24 gouvernorats de Tunisie</string>
+    <string name="hint_street_address">Adresse</string>
+    <string name="hint_city">Ville</string>
+    <string name="hint_governorate">Gouvernorat (Tunisie)</string>
+    <string name="lbl_set_default_address">Définir comme adresse par défaut</string>
+    <string name="btn_save_address">Enregistrer l\'adresse</string>
+    <string name="lbl_default">Par défaut</string>
+    <string name="lbl_set_default">Définir par défaut</string>
+    <string name="lbl_no_addresses">Aucune adresse enregistrée</string>
+    <string name="lbl_no_addresses_sub">Ajoutez une adresse de livraison en Tunisie</string>
+    <string name="lbl_address_type">Type d\'adresse</string>
+    <string name="lbl_home">Maison</string>
+    <string name="lbl_work">Travail</string>
+    <string name="lbl_edit_address">Modifier l\'adresse</string>
+    <string name="msg_address_saved">Adresse enregistrée !</string>
+    <string name="msg_address_deleted">Adresse supprimée</string>
+    <string name="msg_default_address_updated">Adresse par défaut mise à jour</string>
+    <string name="lbl_delete_address_title">Supprimer l\'adresse</string>
+    <string name="lbl_delete_address_msg">Voulez-vous vraiment supprimer cette adresse ?</string>
+    <string name="lbl_delete">Supprimer</string>
+    <string name="err_select_governorate">Veuillez choisir un gouvernorat en Tunisie</string>
+
+    <!-- Email Verification & Anti-Spam Cooldown -->
+    <string name="lbl_verify_email_title">Vérifiez votre e-mail</string>
+    <string name="lbl_verify_email_desc">Nous avons envoyé un lien de vérification à %1$s. Ouvrez votre boîte mail, cliquez sur le lien, puis appuyez sur Continuer.</string>
+    <string name="btn_verify_continue">J\'ai vérifié — Continuer</string>
+    <string name="btn_resend_email">Renvoyer l\'e-mail</string>
+    <string name="btn_resend_in">Renvoyer dans %1$ds</string>
+    <string name="err_email_not_verified">E-mail pas encore vérifié. Veuillez cliquer sur le lien dans votre boîte mail.</string>
+    <string name="msg_verification_resent">E-mail de vérification renvoyé !</string>
+    <string name="msg_reset_sent_if_valid">Si cet e-mail est valide, vous recevrez un lien de réinitialisation.</string>
+    <string name="msg_wait_cooldown">Veuillez patienter %1$ds avant de renvoyer</string>
     <string name="lbl_no_orders_subtitle">Vos commandes apparaîtront ici une fois passées</string>
     <string name="placeholder_category">Catégorie</string>
 </resources>

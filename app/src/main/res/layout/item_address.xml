@@ -2,15 +2,17 @@
 <com.google.android.material.card.MaterialCardView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/card_address"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginHorizontal="8dp"
     android:layout_marginVertical="6dp"
-    app:cardCornerRadius="12dp"
-    app:cardElevation="2dp"
     app:cardBackgroundColor="@color/colorSurface"
-    app:strokeWidth="1dp"
-    app:strokeColor="@color/colorCardBorder">
+    app:cardCornerRadius="14dp"
+    app:cardElevation="2dp"
+    app:strokeColor="@color/colorCardBorder"
+    app:strokeWidth="1dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -18,15 +20,17 @@
         android:orientation="vertical"
         android:padding="16dp">
 
+        <!-- Header Row: Icon + Label + Default Badge + Edit/Delete -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical">
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
             <ImageView
-                android:layout_width="24dp"
-                android:layout_height="24dp"
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:contentDescription="@string/lbl_my_addresses"
                 android:src="@drawable/ic_location"
                 app:tint="@color/colorPrimary" />
 
@@ -34,60 +38,82 @@
                 android:id="@+id/tv_address_label"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
                 android:layout_marginStart="10dp"
-                android:text="Home"
-                android:textStyle="bold"
+                android:layout_weight="1"
+                android:textColor="@color/colorTextPrimary"
                 android:textSize="16sp"
-                android:textColor="@color/colorTextPrimary" />
+                android:textStyle="bold"
+                tools:text="Home" />
 
             <TextView
                 android:id="@+id/tv_default_badge"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Default"
-                android:textColor="@color/colorPrimary"
-                android:textSize="12sp"
-                android:textStyle="bold"
                 android:background="@drawable/bg_chip_status"
-                android:paddingHorizontal="8dp"
-                android:paddingVertical="2dp" />
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="3dp"
+                android:text="@string/lbl_default"
+                android:textColor="@color/colorPrimary"
+                android:textSize="11sp"
+                android:textStyle="bold" />
 
             <ImageButton
                 android:id="@+id/btn_edit_address"
-                android:layout_width="32dp"
-                android:layout_height="32dp"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:layout_marginStart="6dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/lbl_edit_address"
                 android:src="@drawable/ic_edit"
-                app:tint="@color/colorTextSecondary"
-                android:layout_marginStart="8dp" />
+                app:tint="@color/colorPrimary" />
 
             <ImageButton
                 android:id="@+id/btn_delete_address"
-                android:layout_width="32dp"
-                android:layout_height="32dp"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/lbl_delete"
                 android:src="@drawable/ic_close"
                 app:tint="@color/colorError" />
         </LinearLayout>
 
+        <!-- Recipient & Phone -->
         <TextView
             android:id="@+id/tv_recipient_name"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="John Doe (+213 555 123 456)"
+            android:layout_marginTop="8dp"
             android:textColor="@color/colorTextPrimary"
             android:textSize="14sp"
-            android:layout_marginTop="8dp" />
+            android:textStyle="bold"
+            tools:text="Aziz Kammoun • +216 55 123 456" />
 
+        <!-- Full Tunisia Address -->
         <TextView
             android:id="@+id/tv_full_address"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Rue Didouche Mourad, Alger Centre, Alger"
+            android:layout_marginTop="4dp"
             android:textColor="@color/colorTextSecondary"
             android:textSize="13sp"
-            android:layout_marginTop="4dp" />
+            tools:text="Avenue Habib Bourguiba, Tunis, Tunis, Tunisia" />
+
+        <!-- Set as Default Button (shown when NOT default) -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_set_default"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:layout_marginTop="6dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:paddingHorizontal="0dp"
+            android:text="@string/lbl_set_default"
+            android:textColor="@color/colorAccent"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:visibility="gone"
+            tools:visibility="visible" />
 
     </LinearLayout>
 

@@ -1,27 +1,44 @@
+@file:Suppress("DEPRECATION")
+
 package com.example.book.ui.auth
 
 import android.content.Intent
 import android.os.Bundle
 import android.util.Patterns
-import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.widget.doAfterTextChanged
+import androidx.lifecycle.lifecycleScope
 import com.example.book.MainActivity
 import com.example.book.R
+import com.example.book.data.FirebaseRepository
 import com.example.book.databinding.ActivityRegisterBinding
 import com.example.book.model.User
 import com.example.book.ui.base.BaseActivity
+import com.example.book.util.AppFeedback
 import com.example.book.util.SessionManager
 import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.android.gms.auth.api.signin.GoogleSignInClient
 import com.google.android.gms.auth.api.signin.GoogleSignInOptions
 import com.google.android.gms.common.api.ApiException
+import kotlinx.coroutines.launch
 
 class RegisterActivity : BaseActivity() {
 
+    override val useLightStatusBarIcons: Boolean = true
+
     private lateinit var binding: ActivityRegisterBinding
     private lateinit var sessionManager: SessionManager
-    private lateinit var googleSignInClient: GoogleSignInClient
+
+    private val googleSignInClient: GoogleSignInClient by lazy {
+        val builder = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
+            .requestEmail()
+            .requestProfile()
+        val webClientIdRes = resources.getIdentifier("default_web_client_id", "string", packageName)
+        if (webClientIdRes != 0) {
+            builder.requestIdToken(getString(webClientIdRes))
+        }
+        GoogleSignIn.getClient(this, builder.build())
+    }
 
     private val googleSignInLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -29,28 +46,33 @@ class RegisterActivity : BaseActivity() {
         val task = GoogleSignIn.getSignedInAccountFromIntent(result.data)
         try {
             val account = task.getResult(ApiException::class.java)
-            val user = User(
-                id = account.id ?: "google_${System.currentTimeMillis()}",
-                fullName = account.displayName ?: "Google User",
-                email = account.email ?: "",
-                profileImageUrl = account.photoUrl?.toString() ?: "",
-                isGoogleLinked = true,
-                isBiometricEnabled = true
-            )
-            sessionManager.saveUserSession(user, enableBiometric = true)
-            Toast.makeText(this, getString(R.string.msg_register_success), Toast.LENGTH_SHORT).show()
-            navigateToHome()
+            val idToken = account.idToken
+            if (idToken != null) {
+                setLoading(true)
+                lifecycleScope.launch {
+                    val authResult = FirebaseRepository.loginWithGoogleIdToken(idToken)
+                    setLoading(false)
+                    authResult.onSuccess { user ->
+                        sessionManager.saveUserSession(user, enableBiometric = true)
+                        navigateToHome()
+                    }.onFailure { err ->
+                        AppFeedback.showError(binding.root, err.localizedMessage ?: "Google Sign-In failed")
+                    }
+                }
+            } else {
+                val user = User(
+                    id = account.id ?: "google_${System.currentTimeMillis()}",
+                    fullName = account.displayName ?: "Google User",
+                    email = account.email ?: "",
+                    profileImageUrl = account.photoUrl?.toString() ?: "",
+                    isGoogleLinked = true,
+                    isBiometricEnabled = true
+                )
+                sessionManager.saveUserSession(user, enableBiometric = true)
+                navigateToHome()
+            }
         } catch (e: ApiException) {
-            Toast.makeText(this, getString(R.string.msg_google_not_configured), Toast.LENGTH_LONG).show()
-            val demoGoogleUser = User(
-                id = "google_demo",
-                fullName = "Aziz Google",
-                email = "aziz.gmail@gmail.com",
-                isGoogleLinked = true,
-                isBiometricEnabled = true
-            )
-            sessionManager.saveUserSession(demoGoogleUser, enableBiometric = true)
-            navigateToHome()
+            AppFeedback.showError(binding.root, "Google Sign-In failed (${e.statusCode})")
         }
     }
 
@@ -58,18 +80,10 @@ class RegisterActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityRegisterBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        applySystemBarInsets(topView = binding.layoutHeader, bottomView = binding.cardRegisterContent)
 
         sessionManager = SessionManager(this)
-        setupGoogleSignIn()
         setupListeners()
-    }
-
-    private fun setupGoogleSignIn() {
-        val gso = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
-            .requestEmail()
-            .requestProfile()
-            .build()
-        googleSignInClient = GoogleSignIn.getClient(this, gso)
     }
 
     private fun setupListeners() {
@@ -80,16 +94,10 @@ class RegisterActivity : BaseActivity() {
         binding.etConfirmPassword.doAfterTextChanged { binding.tilConfirmPassword.error = null }
 
         binding.btnRegister.setOnClickListener { attemptRegister() }
-
         binding.btnGoogleLogin.setOnClickListener {
-            googleSignInClient.signOut().addOnCompleteListener {
-                googleSignInLauncher.launch(googleSignInClient.signInIntent)
-            }
+            googleSignInLauncher.launch(googleSignInClient.signInIntent)
         }
-
-        binding.tvLoginLink.setOnClickListener {
-            finish()
-        }
+        binding.tvLoginLink.setOnClickListener { finish() }
     }
 
     private fun attemptRegister() {
@@ -133,9 +141,22 @@ class RegisterActivity : BaseActivity() {
 
         if (!valid) return
 
-        sessionManager.registerLocalAccount(fullName, email, phone, password)
-        Toast.makeText(this, getString(R.string.msg_register_success), Toast.LENGTH_SHORT).show()
-        navigateToHome()
+        setLoading(true)
+        lifecycleScope.launch {
+            val result = FirebaseRepository.registerWithEmail(fullName, email, phone, password)
+            setLoading(false)
+            result.onSuccess { user ->
+                sessionManager.saveUserSession(user, enableBiometric = true)
+                navigateToHome()
+            }.onFailure { err ->
+                binding.tilEmail.error = err.localizedMessage ?: getString(R.string.err_invalid_email)
+            }
+        }
+    }
+
+    private fun setLoading(loading: Boolean) {
+        binding.btnRegister.isEnabled = !loading
+        binding.btnGoogleLogin.isEnabled = !loading
     }
 
     private fun navigateToHome() {

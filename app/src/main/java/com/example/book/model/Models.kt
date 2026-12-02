@@ -6,6 +6,8 @@ data class User(
     val email: String = "",
     val phone: String = "",
     val profileImageUrl: String = "",
+    val profileImagePublicId: String = "",
+    val profileImageDeleteToken: String = "",
     val gender: String = "",
     val dateOfBirth: String = "",
     val isGoogleLinked: Boolean = false,

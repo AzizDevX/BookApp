@@ -13,6 +13,10 @@ object LocaleHelper {
         return updateResources(context, languageCode)
     }
 
+    fun applySavedLocale(context: Context): Context {
+        return updateResources(context, getLanguage(context))
+    }
+
     fun getLanguage(context: Context): String {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         return prefs.getString(KEY_LANG, Locale.getDefault().language) ?: "en"
@@ -24,7 +28,7 @@ object LocaleHelper {
     }
 
     private fun updateResources(context: Context, languageCode: String): Context {
-        val locale = Locale(languageCode)
+        val locale = Locale.forLanguageTag(languageCode)
         Locale.setDefault(locale)
         val config = Configuration(context.resources.configuration)
         config.setLocale(locale)

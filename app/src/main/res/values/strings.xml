@@ -199,6 +199,16 @@
     <string name="msg_biometric_not_available">Biometric authentication is not set up on this device</string>
     <string name="msg_biometric_enable_first">Please log in once with your email or Google to enable Face ID</string>
     <string name="msg_google_not_configured">Google Sign-In demo mode active (configure Web Client ID for production)</string>
+
+    <!-- Profile Photo & Edit -->
+    <string name="lbl_choose_from_gallery">Choose from Gallery</string>
+    <string name="lbl_remove_photo">Remove Photo</string>
+    <string name="msg_uploading_photo">Uploading photo…</string>
+    <string name="msg_photo_updated">Profile photo updated!</string>
+    <string name="msg_photo_removed">Profile photo removed</string>
+    <string name="msg_profile_saved">Profile saved successfully!</string>
+    <string name="lbl_connected">Connected</string>
+    <string name="lbl_not_connected">Not connected</string>
     <string name="lbl_no_orders_subtitle">Your orders will appear here once you place them</string>
     <string name="placeholder_category">Category</string>
 </resources>

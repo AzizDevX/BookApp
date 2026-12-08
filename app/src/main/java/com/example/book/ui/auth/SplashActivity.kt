@@ -6,7 +6,6 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import com.example.book.MainActivity
-import com.example.book.data.FirebaseRepository
 import com.example.book.databinding.ActivitySplashBinding
 import com.example.book.ui.base.BaseActivity
 import com.example.book.util.SessionManager
@@ -20,7 +19,7 @@ class SplashActivity : BaseActivity() {
     private val handler = Handler(Looper.getMainLooper())
     private val navigateRunnable = Runnable {
         val sessionManager = SessionManager(this)
-        val destination = if (FirebaseRepository.currentUserId() != null || sessionManager.isLoggedIn()) {
+        val destination = if (sessionManager.isLoggedIn()) {
             MainActivity::class.java
         } else {
             LoginActivity::class.java

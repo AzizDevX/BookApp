@@ -4,7 +4,7 @@ import android.os.Bundle
 import androidx.lifecycle.lifecycleScope
 import com.bumptech.glide.Glide
 import com.example.book.R
-import com.example.book.data.FirebaseRepository
+import com.example.book.data.BookAppRepository
 import com.example.book.databinding.ActivityBookDetailBinding
 import com.example.book.model.Book
 import com.example.book.ui.base.BaseActivity
@@ -75,27 +75,22 @@ class BookDetailActivity : BaseActivity() {
         }
 
         binding.btnAddToCart.setOnClickListener {
-            val uid = FirebaseRepository.currentUserId()
-                ?: SessionManager(this).getCurrentUser().id
+            val uid = SessionManager(this).getCurrentUser().id
             if (uid.isBlank() || book.id.isBlank()) return@setOnClickListener
 
             lifecycleScope.launch {
-                FirebaseRepository.addToCart(uid, book)
-                    .onSuccess { AppFeedback.showSuccess(binding.root, "${book.title} added to cart") }
-                    .onFailure { AppFeedback.showError(binding.root, it.localizedMessage ?: "Failed") }
+                BookAppRepository.addToCart(this@BookDetailActivity, uid, book)
+                AppFeedback.showSuccess(binding.root, "${book.title} added to cart")
             }
         }
 
         binding.btnBuyNow.setOnClickListener {
-            val uid = FirebaseRepository.currentUserId()
-                ?: SessionManager(this).getCurrentUser().id
+            val uid = SessionManager(this).getCurrentUser().id
             if (uid.isBlank() || book.id.isBlank()) return@setOnClickListener
 
             lifecycleScope.launch {
-                FirebaseRepository.addToCart(uid, book)
-                    .onSuccess {
-                        AppFeedback.showInfo(binding.root, "${book.title} added to cart")
-                    }
+                BookAppRepository.addToCart(this@BookDetailActivity, uid, book)
+                AppFeedback.showInfo(binding.root, "${book.title} added to cart")
             }
         }
     }

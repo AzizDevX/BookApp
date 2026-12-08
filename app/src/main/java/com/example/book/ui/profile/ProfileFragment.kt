@@ -10,13 +10,13 @@ import androidx.lifecycle.lifecycleScope
 import com.bumptech.glide.Glide
 import com.example.book.MainActivity
 import com.example.book.R
-import com.example.book.data.FirebaseRepository
+import com.example.book.data.BookAppRepository
 import com.example.book.databinding.FragmentProfileBinding
 import com.example.book.model.User
 import com.example.book.ui.auth.LoginActivity
 import com.example.book.util.LocaleHelper
 import com.example.book.util.SessionManager
-import com.google.firebase.firestore.ListenerRegistration
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 class ProfileFragment : Fragment() {
@@ -24,7 +24,7 @@ class ProfileFragment : Fragment() {
     private var _binding: FragmentProfileBinding? = null
     private val binding get() = _binding!!
     private lateinit var sessionManager: SessionManager
-    private var favoritesListener: ListenerRegistration? = null
+    private var favoritesJob: Job? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -63,6 +63,12 @@ class ProfileFragment : Fragment() {
             startActivity(Intent(requireContext(), AddressesActivity::class.java))
         }
 
+        val openSettings = View.OnClickListener {
+            startActivity(Intent(requireContext(), SettingsActivity::class.java))
+        }
+        binding.rowSettings.setOnClickListener(openSettings)
+        binding.btnTopSettings.setOnClickListener(openSettings)
+
         binding.tvCurrentLanguage.text = if (LocaleHelper.getLanguage(requireContext()) == "fr") {
             getString(R.string.lbl_french)
         } else {
@@ -70,7 +76,6 @@ class ProfileFragment : Fragment() {
         }
 
         binding.btnLogout.setOnClickListener {
-            FirebaseRepository.logout()
             sessionManager.logout()
             val intent = Intent(requireContext(), LoginActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
@@ -84,20 +89,22 @@ class ProfileFragment : Fragment() {
         val localUser = sessionManager.getCurrentUser()
         bindUser(localUser)
 
-        val uid = FirebaseRepository.currentUserId() ?: localUser.id
+        val uid = localUser.id
         if (uid.isNotBlank()) {
             viewLifecycleOwner.lifecycleScope.launch {
-                FirebaseRepository.getUserProfile(uid).getOrNull()?.let { remoteUser ->
-                    sessionManager.saveUserSession(remoteUser, enableBiometric = remoteUser.isBiometricEnabled)
+                BookAppRepository.getUserProfile(requireContext(), uid)?.let { roomUser ->
+                    sessionManager.saveUserSession(roomUser, enableBiometric = roomUser.isBiometricEnabled)
                     if (_binding != null) {
-                        bindUser(remoteUser)
+                        bindUser(roomUser)
                     }
                 }
             }
-            favoritesListener?.remove()
-            favoritesListener = FirebaseRepository.listenToFavorites(uid) { favorites ->
-                if (_binding != null) {
-                    binding.tvWishlistCount.text = favorites.size.toString()
+            favoritesJob?.cancel()
+            favoritesJob = viewLifecycleOwner.lifecycleScope.launch {
+                BookAppRepository.observeFavorites(requireContext(), uid).collect { favorites ->
+                    if (_binding != null) {
+                        binding.tvWishlistCount.text = favorites.size.toString()
+                    }
                 }
             }
         }
@@ -105,8 +112,8 @@ class ProfileFragment : Fragment() {
 
     override fun onPause() {
         super.onPause()
-        favoritesListener?.remove()
-        favoritesListener = null
+        favoritesJob?.cancel()
+        favoritesJob = null
     }
 
     private fun bindUser(user: User) {

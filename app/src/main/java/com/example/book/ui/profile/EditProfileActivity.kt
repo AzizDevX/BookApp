@@ -10,12 +10,13 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.lifecycleScope
 import com.bumptech.glide.Glide
 import com.example.book.R
-import com.example.book.data.FirebaseRepository
+import com.example.book.data.BookAppRepository
 import com.example.book.databinding.ActivityEditProfileBinding
 import com.example.book.model.User
 import com.example.book.ui.base.BaseActivity
 import com.example.book.util.AppFeedback
 import com.example.book.util.CloudinaryHelper
+import com.example.book.util.CooldownManager
 import com.example.book.util.SessionManager
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
@@ -27,6 +28,7 @@ class EditProfileActivity : BaseActivity() {
 
     private lateinit var binding: ActivityEditProfileBinding
     private lateinit var sessionManager: SessionManager
+    private lateinit var cooldownManager: CooldownManager
     private lateinit var currentUser: User
 
     private val pickImageLauncher = registerForActivityResult(
@@ -44,22 +46,23 @@ class EditProfileActivity : BaseActivity() {
         applySystemBarInsets(topView = binding.toolbarEditProfile)
 
         sessionManager = SessionManager(this)
+        cooldownManager = CooldownManager(this)
         currentUser = sessionManager.getCurrentUser()
 
         binding.toolbarEditProfile.setNavigationOnClickListener { finish() }
         populateFields(currentUser)
         setupListeners()
-        refreshFromFirestore()
+        refreshFromRoom()
     }
 
-    private fun refreshFromFirestore() {
-        val uid = FirebaseRepository.currentUserId() ?: currentUser.id
+    private fun refreshFromRoom() {
+        val uid = currentUser.id
         if (uid.isBlank()) return
         lifecycleScope.launch {
-            FirebaseRepository.getUserProfile(uid).getOrNull()?.let { remoteUser ->
-                currentUser = remoteUser
-                sessionManager.saveUserSession(remoteUser, enableBiometric = remoteUser.isBiometricEnabled)
-                populateFields(remoteUser)
+            BookAppRepository.getUserProfile(this@EditProfileActivity, uid)?.let { roomUser ->
+                currentUser = roomUser
+                sessionManager.saveUserSession(roomUser, enableBiometric = roomUser.isBiometricEnabled)
+                populateFields(roomUser)
             }
         }
     }
@@ -106,18 +109,20 @@ class EditProfileActivity : BaseActivity() {
         binding.tilDob.setEndIconOnClickListener { showDatePicker() }
 
         binding.rowChangePassword.setOnClickListener {
-            val email = binding.etEmail.text?.toString()?.trim().orEmpty()
-            if (email.isNotBlank()) {
-                lifecycleScope.launch {
-                    FirebaseRepository.sendPasswordReset(email)
-                        .onSuccess {
-                            AppFeedback.showSuccess(binding.root, getString(R.string.msg_reset_sent))
-                        }
-                        .onFailure {
-                            AppFeedback.showError(binding.root, it.localizedMessage ?: "Failed to send reset link")
-                        }
-                }
+            val remaining = cooldownManager.getRemainingSeconds(CooldownManager.KEY_RESET_PASSWORD)
+            if (remaining > 0) {
+                AppFeedback.showInfo(binding.root, getString(R.string.msg_wait_cooldown, remaining))
+                return@setOnClickListener
             }
+
+            val email = binding.etEmail.text?.toString()?.trim().orEmpty()
+            if (email.isBlank() || !Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+                binding.tilEmail.error = getString(R.string.err_invalid_email)
+                return@setOnClickListener
+            }
+
+            cooldownManager.startCooldown(CooldownManager.KEY_RESET_PASSWORD)
+            AppFeedback.showSuccess(binding.root, getString(R.string.msg_reset_sent_if_valid))
         }
 
         binding.btnSaveChanges.setOnClickListener { saveProfileChanges() }
@@ -147,7 +152,6 @@ class EditProfileActivity : BaseActivity() {
         binding.btnChangePhoto.isEnabled = false
         binding.btnSaveChanges.isEnabled = false
 
-        val oldPublicId = currentUser.profileImagePublicId
         val oldDeleteToken = currentUser.profileImageDeleteToken
 
         lifecycleScope.launch {
@@ -161,8 +165,8 @@ class EditProfileActivity : BaseActivity() {
                     profileImagePublicId = uploaded.publicId,
                     profileImageDeleteToken = uploaded.deleteToken
                 )
-                FirebaseRepository.saveUserProfile(updatedUser)
-                FirebaseRepository.deleteOldAvatar(oldPublicId, oldDeleteToken)
+                BookAppRepository.saveUserProfile(this@EditProfileActivity, updatedUser)
+                BookAppRepository.deleteOldAvatar(oldDeleteToken)
 
                 currentUser = updatedUser
                 sessionManager.saveUserSession(updatedUser, enableBiometric = updatedUser.isBiometricEnabled)
@@ -175,7 +179,6 @@ class EditProfileActivity : BaseActivity() {
     }
 
     private fun clearProfilePhoto() {
-        val oldPublicId = currentUser.profileImagePublicId
         val oldDeleteToken = currentUser.profileImageDeleteToken
 
         val updatedUser = currentUser.copy(
@@ -185,8 +188,8 @@ class EditProfileActivity : BaseActivity() {
         )
 
         lifecycleScope.launch {
-            FirebaseRepository.saveUserProfile(updatedUser)
-            FirebaseRepository.deleteOldAvatar(oldPublicId, oldDeleteToken)
+            BookAppRepository.saveUserProfile(this@EditProfileActivity, updatedUser)
+            BookAppRepository.deleteOldAvatar(oldDeleteToken)
 
             currentUser = updatedUser
             sessionManager.saveUserSession(updatedUser, enableBiometric = updatedUser.isBiometricEnabled)
@@ -231,9 +234,7 @@ class EditProfileActivity : BaseActivity() {
             else -> currentUser.gender
         }
 
-        val uid = FirebaseRepository.currentUserId() ?: currentUser.id
         val updatedUser = currentUser.copy(
-            id = uid,
             fullName = fullName,
             email = email,
             phone = phone,
@@ -243,7 +244,7 @@ class EditProfileActivity : BaseActivity() {
 
         binding.btnSaveChanges.isEnabled = false
         lifecycleScope.launch {
-            val result = FirebaseRepository.saveUserProfile(updatedUser)
+            val result = BookAppRepository.saveUserProfile(this@EditProfileActivity, updatedUser)
             binding.btnSaveChanges.isEnabled = true
             result.onSuccess {
                 currentUser = updatedUser

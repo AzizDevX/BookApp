@@ -1,0 +1,134 @@
+package com.example.book.data.local
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import androidx.room.Transaction
+import androidx.room.Update
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface UserDao {
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertUser(user: UserEntity)
+
+    @Update
+    suspend fun updateUser(user: UserEntity)
+
+    @Query("SELECT * FROM users WHERE id = :uid LIMIT 1")
+    suspend fun getUserById(uid: String): UserEntity?
+
+    @Query("SELECT * FROM users WHERE LOWER(email) = LOWER(:email) LIMIT 1")
+    suspend fun getUserByEmail(email: String): UserEntity?
+
+    @Query("SELECT EXISTS(SELECT 1 FROM users WHERE LOWER(email) = LOWER(:email))")
+    suspend fun emailExists(email: String): Boolean
+
+    @Query("SELECT * FROM users WHERE isBiometricEnabled = 1")
+    suspend fun getBiometricEnabledUsers(): List<UserEntity>
+}
+
+@Dao
+interface AddressDao {
+    @Query("SELECT * FROM addresses WHERE userId = :userId ORDER BY isDefault DESC, createdAt DESC")
+    fun observeAddresses(userId: String): Flow<List<AddressEntity>>
+
+    @Query("SELECT * FROM addresses WHERE userId = :userId ORDER BY isDefault DESC, createdAt DESC")
+    suspend fun getAddressesOnce(userId: String): List<AddressEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertAddress(address: AddressEntity)
+
+    @Query("UPDATE addresses SET isDefault = 0 WHERE userId = :userId")
+    suspend fun clearDefaultForUser(userId: String)
+
+    @Query("UPDATE addresses SET isDefault = 1 WHERE userId = :userId AND id = :addressId")
+    suspend fun markAsDefault(userId: String, addressId: String)
+
+    @Query("DELETE FROM addresses WHERE userId = :userId AND id = :addressId")
+    suspend fun deleteAddressById(userId: String, addressId: String)
+
+    @Transaction
+    suspend fun saveAddressAtomic(userId: String, address: AddressEntity): String {
+        val existing = getAddressesOnce(userId)
+        val shouldBeDefault = address.isDefault || existing.isEmpty() ||
+            (existing.size == 1 && existing.first().id == address.id)
+        if (shouldBeDefault) {
+            clearDefaultForUser(userId)
+        }
+        upsertAddress(address.copy(isDefault = shouldBeDefault))
+        return address.id
+    }
+
+    @Transaction
+    suspend fun setDefaultAtomic(userId: String, addressId: String) {
+        clearDefaultForUser(userId)
+        markAsDefault(userId, addressId)
+    }
+
+    @Transaction
+    suspend fun deleteAddressAtomic(userId: String, addressId: String) {
+        val existing = getAddressesOnce(userId)
+        val wasDefault = existing.firstOrNull { it.id == addressId }?.isDefault ?: false
+        deleteAddressById(userId, addressId)
+        if (wasDefault) {
+            val remaining = getAddressesOnce(userId)
+            remaining.firstOrNull()?.let { nextDefault ->
+                markAsDefault(userId, nextDefault.id)
+            }
+        }
+    }
+}
+
+@Dao
+interface BookDao {
+    @Query("SELECT * FROM books")
+    fun observeAllBooks(): Flow<List<BookEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertBook(book: BookEntity)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertBooks(books: List<BookEntity>)
+
+    @Query("SELECT * FROM books WHERE id = :bookId LIMIT 1")
+    suspend fun getBookById(bookId: String): BookEntity?
+}
+
+@Dao
+interface FavoriteDao {
+    @Query(
+        """
+        SELECT b.* FROM books b
+        INNER JOIN favorites f ON b.id = f.bookId
+        WHERE f.userId = :userId
+        ORDER BY f.addedAt DESC
+        """
+    )
+    fun observeFavoriteBooks(userId: String): Flow<List<BookEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun addFavorite(favorite: FavoriteEntity)
+
+    @Query("DELETE FROM favorites WHERE userId = :userId AND bookId = :bookId")
+    suspend fun removeFavorite(userId: String, bookId: String)
+}
+
+@Dao
+interface CartDao {
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertCartItem(item: CartItemEntity)
+
+    @Query("DELETE FROM cart_items WHERE userId = :userId AND bookId = :bookId")
+    suspend fun removeCartItem(userId: String, bookId: String)
+}
+
+@Dao
+interface OrderDao {
+    @Query("SELECT * FROM orders WHERE userId = :userId ORDER BY createdAt DESC")
+    fun observeOrders(userId: String): Flow<List<OrderEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertOrder(order: OrderEntity)
+}

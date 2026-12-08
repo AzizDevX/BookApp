@@ -3,16 +3,16 @@ package com.example.book.ui.profile
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
-import com.example.book.R
-import com.example.book.data.FirebaseRepository
+import androidx.lifecycle.repeatOnLifecycle
+import com.example.book.data.BookAppRepository
 import com.example.book.databinding.ActivityWishlistBinding
 import com.example.book.model.Book
 import com.example.book.ui.base.BaseActivity
 import com.example.book.ui.home.BookDetailActivity
 import com.example.book.util.AppFeedback
 import com.example.book.util.SessionManager
-import com.google.firebase.firestore.ListenerRegistration
 import kotlinx.coroutines.launch
 
 class WishlistActivity : BaseActivity() {
@@ -21,7 +21,6 @@ class WishlistActivity : BaseActivity() {
 
     private lateinit var binding: ActivityWishlistBinding
     private lateinit var adapter: WishlistAdapter
-    private var favoritesListener: ListenerRegistration? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -46,17 +45,19 @@ class WishlistActivity : BaseActivity() {
     }
 
     private fun observeFavorites() {
-        val uid = FirebaseRepository.currentUserId()
-            ?: SessionManager(this).getCurrentUser().id
-
+        val uid = SessionManager(this).getCurrentUser().id
         if (uid.isBlank()) {
             showEmptyState(true)
             return
         }
 
-        favoritesListener = FirebaseRepository.listenToFavorites(uid) { books ->
-            adapter.submitList(books)
-            showEmptyState(books.isEmpty())
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                BookAppRepository.observeFavorites(this@WishlistActivity, uid).collect { books ->
+                    adapter.submitList(books)
+                    showEmptyState(books.isEmpty())
+                }
+            }
         }
     }
 
@@ -82,36 +83,21 @@ class WishlistActivity : BaseActivity() {
     }
 
     private fun addBookToCart(book: Book) {
-        val uid = FirebaseRepository.currentUserId()
-            ?: SessionManager(this).getCurrentUser().id
+        val uid = SessionManager(this).getCurrentUser().id
         if (uid.isBlank()) return
 
         lifecycleScope.launch {
-            FirebaseRepository.addToCart(uid, book)
-                .onSuccess {
-                    AppFeedback.showSuccess(binding.root, "${book.title} added to cart")
-                }
-                .onFailure { err ->
-                    AppFeedback.showError(binding.root, err.localizedMessage ?: "Failed to add to cart")
-                }
+            BookAppRepository.addToCart(this@WishlistActivity, uid, book)
+            AppFeedback.showSuccess(binding.root, "${book.title} added to cart")
         }
     }
 
     private fun removeFromFavorites(book: Book) {
-        val uid = FirebaseRepository.currentUserId()
-            ?: SessionManager(this).getCurrentUser().id
+        val uid = SessionManager(this).getCurrentUser().id
         if (uid.isBlank()) return
 
         lifecycleScope.launch {
-            FirebaseRepository.removeFavorite(uid, book.id)
-                .onFailure { err ->
-                    AppFeedback.showError(binding.root, err.localizedMessage ?: "Failed to remove")
-                }
+            BookAppRepository.removeFavorite(this@WishlistActivity, uid, book.id)
         }
-    }
-
-    override fun onDestroy() {
-        favoritesListener?.remove()
-        super.onDestroy()
     }
 }

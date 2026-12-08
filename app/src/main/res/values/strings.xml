@@ -244,6 +244,23 @@
     <string name="msg_verification_resent">Verification email resent!</string>
     <string name="msg_reset_sent_if_valid">If this email is valid, you will receive a password reset link.</string>
     <string name="msg_wait_cooldown">Please wait %1$ds before resending again</string>
+    <string name="hint_verification_code">6-Digit Verification Code</string>
+    <string name="err_invalid_code">Invalid verification code. Please check and try again.</string>
+    <string name="err_email_already_registered">This email is already registered</string>
+    <string name="msg_code_sent_demo">Verification code sent to %1$s (Code: %2$s)</string>
+    <string name="btn_back">Back</string>
+    <string name="err_invalid_phone">Enter a valid %1$s number (e.g. %2$s)</string>
+
+    <!-- Biometric Account Linking -->
+    <string name="lbl_verify_password_title">Verify Account Password</string>
+    <string name="lbl_verify_password_msg">Enter your password to securely link Face ID to %1$s</string>
+    <string name="lbl_link">Link Face ID</string>
+    <string name="err_wrong_password">Incorrect password</string>
+    <string name="msg_biometric_linked">Face ID linked to your account!</string>
+    <string name="msg_biometric_unlinked">Face ID login disabled</string>
+    <string name="msg_biometric_enable_in_settings">Enable Face ID in Profile → Settings after signing in</string>
+    <string name="msg_no_biometric_account">No account is linked with Face ID on this device yet. Sign in first, then enable it in Settings.</string>
+    <string name="lbl_choose_biometric_account">Select Account for Face ID</string>
     <string name="lbl_no_orders_subtitle">Your orders will appear here once you place them</string>
     <string name="placeholder_category">Category</string>
 </resources>

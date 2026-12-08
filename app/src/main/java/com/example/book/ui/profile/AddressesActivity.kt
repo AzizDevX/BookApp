@@ -3,16 +3,17 @@ package com.example.book.ui.profile
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import com.example.book.R
-import com.example.book.data.FirebaseRepository
+import com.example.book.data.BookAppRepository
 import com.example.book.databinding.ActivityAddressesBinding
 import com.example.book.model.Address
 import com.example.book.ui.base.BaseActivity
 import com.example.book.util.AppFeedback
 import com.example.book.util.SessionManager
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.google.firebase.firestore.ListenerRegistration
 import kotlinx.coroutines.launch
 
 class AddressesActivity : BaseActivity() {
@@ -21,7 +22,6 @@ class AddressesActivity : BaseActivity() {
 
     private lateinit var binding: ActivityAddressesBinding
     private lateinit var adapter: AddressesAdapter
-    private var addressesListener: ListenerRegistration? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -48,17 +48,19 @@ class AddressesActivity : BaseActivity() {
     }
 
     private fun observeAddresses() {
-        val uid = FirebaseRepository.currentUserId()
-            ?: SessionManager(this).getCurrentUser().id
-
+        val uid = SessionManager(this).getCurrentUser().id
         if (uid.isBlank()) {
             showEmptyState(true)
             return
         }
 
-        addressesListener = FirebaseRepository.listenToAddresses(uid) { addresses ->
-            adapter.submitList(addresses)
-            showEmptyState(addresses.isEmpty())
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                BookAppRepository.observeAddresses(this@AddressesActivity, uid).collect { addresses ->
+                    adapter.submitList(addresses)
+                    showEmptyState(addresses.isEmpty())
+                }
+            }
         }
     }
 
@@ -68,12 +70,11 @@ class AddressesActivity : BaseActivity() {
     }
 
     private fun setAsDefault(address: Address) {
-        val uid = FirebaseRepository.currentUserId()
-            ?: SessionManager(this).getCurrentUser().id
+        val uid = SessionManager(this).getCurrentUser().id
         if (uid.isBlank()) return
 
         lifecycleScope.launch {
-            FirebaseRepository.setDefaultAddress(uid, address.id)
+            BookAppRepository.setDefaultAddress(this@AddressesActivity, uid, address.id)
                 .onSuccess {
                     AppFeedback.showSuccess(binding.root, getString(R.string.msg_default_address_updated))
                 }
@@ -110,12 +111,11 @@ class AddressesActivity : BaseActivity() {
     }
 
     private fun deleteAddress(address: Address) {
-        val uid = FirebaseRepository.currentUserId()
-            ?: SessionManager(this).getCurrentUser().id
+        val uid = SessionManager(this).getCurrentUser().id
         if (uid.isBlank()) return
 
         lifecycleScope.launch {
-            FirebaseRepository.deleteAddress(uid, address.id)
+            BookAppRepository.deleteAddress(this@AddressesActivity, uid, address.id)
                 .onSuccess {
                     AppFeedback.showSuccess(binding.root, getString(R.string.msg_address_deleted))
                 }
@@ -123,10 +123,5 @@ class AddressesActivity : BaseActivity() {
                     AppFeedback.showError(binding.root, err.localizedMessage ?: "Failed to delete")
                 }
         }
-    }
-
-    override fun onDestroy() {
-        addressesListener?.remove()
-        super.onDestroy()
     }
 }

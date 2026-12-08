@@ -7,7 +7,7 @@ import android.widget.ArrayAdapter
 import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.lifecycleScope
 import com.example.book.R
-import com.example.book.data.FirebaseRepository
+import com.example.book.data.BookAppRepository
 import com.example.book.databinding.ActivityAddAddressBinding
 import com.example.book.model.Address
 import com.example.book.ui.base.BaseActivity
@@ -64,7 +64,6 @@ class AddAddressActivity : BaseActivity() {
             binding.actvGovernorate.setText(intent.getStringExtra(EXTRA_GOVERNORATE), false)
             binding.cbDefaultAddress.isChecked = intent.getBooleanExtra(EXTRA_IS_DEFAULT, false)
         } else {
-            // Pre-fill user's name and phone for fast entry
             val user = SessionManager(this).getCurrentUser()
             binding.etAddressName.setText(user.fullName)
             binding.etAddressPhone.setText(user.phone)
@@ -119,8 +118,7 @@ class AddAddressActivity : BaseActivity() {
             else -> "Home"
         }
 
-        val uid = FirebaseRepository.currentUserId()
-            ?: SessionManager(this).getCurrentUser().id
+        val uid = SessionManager(this).getCurrentUser().id
         if (uid.isBlank()) return
 
         val address = Address(
@@ -138,7 +136,7 @@ class AddAddressActivity : BaseActivity() {
 
         binding.btnSaveAddress.isEnabled = false
         lifecycleScope.launch {
-            FirebaseRepository.saveAddress(uid, address)
+            BookAppRepository.saveAddress(this@AddAddressActivity, uid, address)
                 .onSuccess {
                     AppFeedback.showSuccess(binding.root, getString(R.string.msg_address_saved))
                     Handler(Looper.getMainLooper()).postDelayed({ finish() }, 700)

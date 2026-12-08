@@ -244,6 +244,23 @@
     <string name="msg_verification_resent">E-mail de vérification renvoyé !</string>
     <string name="msg_reset_sent_if_valid">Si cet e-mail est valide, vous recevrez un lien de réinitialisation.</string>
     <string name="msg_wait_cooldown">Veuillez patienter %1$ds avant de renvoyer</string>
+    <string name="hint_verification_code">Code de vérification à 6 chiffres</string>
+    <string name="err_invalid_code">Code de vérification incorrect. Veuillez réessayer.</string>
+    <string name="err_email_already_registered">Cet e-mail est déjà utilisé</string>
+    <string name="msg_code_sent_demo">Code envoyé à %1$s (Code : %2$s)</string>
+    <string name="btn_back">Retour</string>
+    <string name="err_invalid_phone">Entrez un numéro %1$s valide (ex. %2$s)</string>
+
+    <!-- Biometric Account Linking -->
+    <string name="lbl_verify_password_title">Vérifier le mot de passe</string>
+    <string name="lbl_verify_password_msg">Saisissez votre mot de passe pour lier Face ID à %1$s</string>
+    <string name="lbl_link">Lier Face ID</string>
+    <string name="err_wrong_password">Mot de passe incorrect</string>
+    <string name="msg_biometric_linked">Face ID lié à votre compte !</string>
+    <string name="msg_biometric_unlinked">Connexion Face ID désactivée</string>
+    <string name="msg_biometric_enable_in_settings">Activez Face ID dans Profil → Paramètres après connexion</string>
+    <string name="msg_no_biometric_account">Aucun compte n\'est lié à Face ID sur cet appareil. Connectez-vous d\'abord, puis activez-le dans les Paramètres.</string>
+    <string name="lbl_choose_biometric_account">Choisir le compte pour Face ID</string>
     <string name="lbl_no_orders_subtitle">Vos commandes apparaîtront ici une fois passées</string>
     <string name="placeholder_category">Catégorie</string>
 </resources>

@@ -13,7 +13,7 @@ import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.lifecycleScope
 import com.example.book.MainActivity
 import com.example.book.R
-import com.example.book.data.FirebaseRepository
+import com.example.book.data.BookAppRepository
 import com.example.book.databinding.ActivityLoginBinding
 import com.example.book.model.User
 import com.example.book.ui.base.BaseActivity
@@ -23,6 +23,7 @@ import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.android.gms.auth.api.signin.GoogleSignInClient
 import com.google.android.gms.auth.api.signin.GoogleSignInOptions
 import com.google.android.gms.common.api.ApiException
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
 
 class LoginActivity : BaseActivity() {
@@ -33,14 +34,11 @@ class LoginActivity : BaseActivity() {
     private lateinit var sessionManager: SessionManager
 
     private val googleSignInClient: GoogleSignInClient by lazy {
-        val builder = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
+        val gso = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
             .requestEmail()
             .requestProfile()
-        val webClientIdRes = resources.getIdentifier("default_web_client_id", "string", packageName)
-        if (webClientIdRes != 0) {
-            builder.requestIdToken(getString(webClientIdRes))
-        }
-        GoogleSignIn.getClient(this, builder.build())
+            .build()
+        GoogleSignIn.getClient(this, gso)
     }
 
     private val googleSignInLauncher = registerForActivityResult(
@@ -49,30 +47,22 @@ class LoginActivity : BaseActivity() {
         val task = GoogleSignIn.getSignedInAccountFromIntent(result.data)
         try {
             val account = task.getResult(ApiException::class.java)
-            val idToken = account.idToken
-            if (idToken != null) {
-                setLoading(true)
-                lifecycleScope.launch {
-                    val authResult = FirebaseRepository.loginWithGoogleIdToken(idToken)
-                    setLoading(false)
-                    authResult.onSuccess { user ->
-                        sessionManager.saveUserSession(user, enableBiometric = true)
-                        navigateToHome()
-                    }.onFailure { err ->
-                        AppFeedback.showError(binding.root, err.localizedMessage ?: "Google Sign-In failed")
-                    }
-                }
-            } else {
-                val user = User(
-                    id = account.id ?: "google_${System.currentTimeMillis()}",
-                    fullName = account.displayName ?: "Google User",
-                    email = account.email ?: "",
-                    profileImageUrl = account.photoUrl?.toString() ?: "",
-                    isGoogleLinked = true,
-                    isBiometricEnabled = true
+            setLoading(true)
+            lifecycleScope.launch {
+                val authResult = BookAppRepository.loginWithGoogle(
+                    context = this@LoginActivity,
+                    googleId = account.id.orEmpty(),
+                    fullName = account.displayName.orEmpty(),
+                    email = account.email.orEmpty(),
+                    photoUrl = account.photoUrl?.toString().orEmpty()
                 )
-                sessionManager.saveUserSession(user, enableBiometric = true)
-                navigateToHome()
+                setLoading(false)
+                authResult.onSuccess { user ->
+                    sessionManager.saveUserSession(user, enableBiometric = user.isBiometricEnabled)
+                    navigateToHome()
+                }.onFailure { err ->
+                    AppFeedback.showError(binding.root, err.localizedMessage ?: "Google Sign-In failed")
+                }
             }
         } catch (e: ApiException) {
             AppFeedback.showError(binding.root, "Google Sign-In failed (${e.statusCode})")
@@ -133,23 +123,20 @@ class LoginActivity : BaseActivity() {
 
         setLoading(true)
         lifecycleScope.launch {
-            val result = FirebaseRepository.loginWithEmail(email, password)
+            val result = BookAppRepository.loginWithEmail(this@LoginActivity, email, password)
             setLoading(false)
             result.onSuccess { user ->
-                sessionManager.saveUserSession(user, enableBiometric = true)
+                sessionManager.saveUserSession(user, enableBiometric = user.isBiometricEnabled)
                 navigateToHome()
-            }.onFailure { err ->
-                binding.tilPassword.error = err.localizedMessage ?: getString(R.string.err_invalid_credentials)
+            }.onFailure {
+                val errMsg = getString(R.string.err_invalid_credentials)
+                binding.tilPassword.error = errMsg
+                AppFeedback.showError(binding.root, errMsg)
             }
         }
     }
 
     private fun launchBiometricLogin() {
-        if (!sessionManager.canUseBiometricLogin()) {
-            AppFeedback.showInfo(binding.root, getString(R.string.msg_biometric_enable_first))
-            return
-        }
-
         val biometricManager = BiometricManager.from(this)
         val authenticators = BiometricManager.Authenticators.BIOMETRIC_STRONG or
             BiometricManager.Authenticators.BIOMETRIC_WEAK
@@ -159,6 +146,33 @@ class LoginActivity : BaseActivity() {
             return
         }
 
+        lifecycleScope.launch {
+            val linkedUsers = BookAppRepository.getBiometricUsers(this@LoginActivity)
+            if (linkedUsers.isEmpty()) {
+                AppFeedback.showInfo(binding.root, getString(R.string.msg_no_biometric_account))
+                return@launch
+            }
+
+            val typedEmail = binding.etEmail.text?.toString()?.trim()?.lowercase().orEmpty()
+            val matchedByEmail = linkedUsers.firstOrNull { it.email.lowercase() == typedEmail }
+
+            when {
+                matchedByEmail != null -> authenticateForUser(matchedByEmail, authenticators)
+                linkedUsers.size == 1 -> authenticateForUser(linkedUsers.first(), authenticators)
+                else -> {
+                    val emails = linkedUsers.map { "${it.fullName} (${it.email})" }.toTypedArray()
+                    MaterialAlertDialogBuilder(this@LoginActivity)
+                        .setTitle(getString(R.string.lbl_choose_biometric_account))
+                        .setItems(emails) { _, index ->
+                            authenticateForUser(linkedUsers[index], authenticators)
+                        }
+                        .show()
+                }
+            }
+        }
+    }
+
+    private fun authenticateForUser(user: User, authenticators: Int) {
         val executor = ContextCompat.getMainExecutor(this)
         val biometricPrompt = BiometricPrompt(
             this,
@@ -166,7 +180,7 @@ class LoginActivity : BaseActivity() {
             object : BiometricPrompt.AuthenticationCallback() {
                 override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
                     super.onAuthenticationSucceeded(result)
-                    sessionManager.restoreBiometricSession()
+                    sessionManager.saveUserSession(user, enableBiometric = true)
                     navigateToHome()
                 }
 
@@ -183,7 +197,7 @@ class LoginActivity : BaseActivity() {
 
         val promptInfo = BiometricPrompt.PromptInfo.Builder()
             .setTitle(getString(R.string.lbl_biometric_title))
-            .setSubtitle(getString(R.string.lbl_biometric_subtitle))
+            .setSubtitle("${user.email} • ${getString(R.string.lbl_biometric_subtitle)}")
             .setNegativeButtonText(getString(R.string.lbl_cancel))
             .setAllowedAuthenticators(authenticators)
             .build()

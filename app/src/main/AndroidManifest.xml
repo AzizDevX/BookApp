@@ -44,8 +44,15 @@
 
         <activity
             android:name=".ui.auth.ForgotPasswordActivity"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="bookapp" android:host="reset" />
+            </intent-filter>
+        </activity>
 
         <!-- Main Storefront (Bottom Navigation) -->
         <activity
@@ -61,6 +68,10 @@
 
         <activity
             android:name=".ui.profile.SettingsActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.profile.NotificationsActivity"
             android:exported="false" />
 
         <activity

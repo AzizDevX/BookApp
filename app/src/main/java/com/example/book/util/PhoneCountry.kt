@@ -50,4 +50,21 @@ object PhoneCountryHelper {
 
         return "${country.dialCode}$digits"
     }
+
+    /**
+     * Splits a stored E.164 phone number (e.g. "+21655123456") into its matching
+     * [CountryPhoneSpec] and local number without dial code. Defaults to Tunisia (+216).
+     */
+    fun parseStoredPhone(storedPhone: String): Pair<CountryPhoneSpec, String> {
+        val cleaned = storedPhone.trim().replace(" ", "").replace("-", "")
+        if (cleaned.startsWith("+")) {
+            val matched = COUNTRIES
+                .sortedByDescending { it.dialCode.length }
+                .firstOrNull { cleaned.startsWith(it.dialCode) }
+            if (matched != null) {
+                return matched to cleaned.removePrefix(matched.dialCode)
+            }
+        }
+        return DEFAULT_TUNISIA to storedPhone.trim()
+    }
 }

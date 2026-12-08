@@ -6,7 +6,9 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import com.bumptech.glide.Glide
 import com.example.book.MainActivity
 import com.example.book.R
@@ -14,8 +16,11 @@ import com.example.book.data.BookAppRepository
 import com.example.book.databinding.FragmentProfileBinding
 import com.example.book.model.User
 import com.example.book.ui.auth.LoginActivity
+import com.example.book.ui.base.BaseActivity
 import com.example.book.util.LocaleHelper
+import com.example.book.util.ScrollAnimationHelper
 import com.example.book.util.SessionManager
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
@@ -24,7 +29,7 @@ class ProfileFragment : Fragment() {
     private var _binding: FragmentProfileBinding? = null
     private val binding get() = _binding!!
     private lateinit var sessionManager: SessionManager
-    private var favoritesJob: Job? = null
+    private var lastLoadedAvatarUrl: String? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -39,6 +44,7 @@ class ProfileFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         sessionManager = SessionManager(requireContext())
         bindUser(sessionManager.getCurrentUser())
+        ScrollAnimationHelper.attachHeaderParallax(binding.scrollProfile, binding.layoutProfileHeader)
 
         val openEditProfile = View.OnClickListener {
             startActivity(Intent(requireContext(), EditProfileActivity::class.java))
@@ -63,11 +69,25 @@ class ProfileFragment : Fragment() {
             startActivity(Intent(requireContext(), AddressesActivity::class.java))
         }
 
-        val openSettings = View.OnClickListener {
+        binding.btnTopSettings.setOnClickListener {
             startActivity(Intent(requireContext(), SettingsActivity::class.java))
         }
-        binding.rowSettings.setOnClickListener(openSettings)
-        binding.btnTopSettings.setOnClickListener(openSettings)
+
+        binding.rowNotifications.setOnClickListener {
+            startActivity(Intent(requireContext(), NotificationsActivity::class.java))
+        }
+
+        binding.rowLanguage.setOnClickListener {
+            showLanguagePicker()
+        }
+
+        binding.rowHelp.setOnClickListener {
+            MaterialAlertDialogBuilder(requireContext())
+                .setTitle(getString(R.string.lbl_help_support))
+                .setMessage(getString(R.string.lbl_help_msg))
+                .setPositiveButton(getString(R.string.lbl_ok), null)
+                .show()
+        }
 
         binding.tvCurrentLanguage.text = if (LocaleHelper.getLanguage(requireContext()) == "fr") {
             getString(R.string.lbl_french)
@@ -82,6 +102,30 @@ class ProfileFragment : Fragment() {
             }
             startActivity(intent)
         }
+
+        val uid = sessionManager.getCurrentUser().id
+        if (uid.isNotBlank()) {
+            viewLifecycleOwner.lifecycleScope.launch {
+                viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                    launch {
+                        BookAppRepository.observeFavorites(requireContext(), uid).collect { favorites ->
+                            val countStr = favorites.size.toString()
+                            if (_binding != null && binding.tvWishlistCount.text.toString() != countStr) {
+                                binding.tvWishlistCount.text = countStr
+                            }
+                        }
+                    }
+                    launch {
+                        BookAppRepository.observeOrders(requireContext(), uid).collect { orders ->
+                            val countStr = orders.size.toString()
+                            if (_binding != null && binding.tvOrdersCount.text.toString() != countStr) {
+                                binding.tvOrdersCount.text = countStr
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 
     override fun onResume() {
@@ -93,47 +137,61 @@ class ProfileFragment : Fragment() {
         if (uid.isNotBlank()) {
             viewLifecycleOwner.lifecycleScope.launch {
                 BookAppRepository.getUserProfile(requireContext(), uid)?.let { roomUser ->
-                    sessionManager.saveUserSession(roomUser, enableBiometric = roomUser.isBiometricEnabled)
-                    if (_binding != null) {
-                        bindUser(roomUser)
-                    }
-                }
-            }
-            favoritesJob?.cancel()
-            favoritesJob = viewLifecycleOwner.lifecycleScope.launch {
-                BookAppRepository.observeFavorites(requireContext(), uid).collect { favorites ->
-                    if (_binding != null) {
-                        binding.tvWishlistCount.text = favorites.size.toString()
+                    if (roomUser != localUser) {
+                        sessionManager.saveUserSession(roomUser, enableBiometric = roomUser.isBiometricEnabled)
+                        if (_binding != null) {
+                            bindUser(roomUser)
+                        }
                     }
                 }
             }
         }
     }
 
-    override fun onPause() {
-        super.onPause()
-        favoritesJob?.cancel()
-        favoritesJob = null
+    private fun showLanguagePicker() {
+        val languages = arrayOf(getString(R.string.lbl_english), getString(R.string.lbl_french))
+        val codes = arrayOf("en", "fr")
+        val currentIdx = if (LocaleHelper.getLanguage(requireContext()) == "fr") 1 else 0
+
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(getString(R.string.lbl_select_language))
+            .setSingleChoiceItems(languages, currentIdx) { dialog, which ->
+                dialog.dismiss()
+                LocaleHelper.setLocale(requireContext(), codes[which])
+                (activity as? BaseActivity)?.recreateSmoothly {
+                    putExtra(MainActivity.EXTRA_SELECTED_TAB, R.id.nav_profile)
+                }
+            }
+            .show()
     }
 
     private fun bindUser(user: User) {
-        binding.tvUserName.text = user.fullName.ifBlank { "BookApp User" }
-        binding.tvUserEmail.text = user.email
+        val targetName = user.fullName.ifBlank { "BookApp User" }
+        if (binding.tvUserName.text.toString() != targetName) {
+            binding.tvUserName.text = targetName
+        }
+        if (binding.tvUserEmail.text.toString() != user.email) {
+            binding.tvUserEmail.text = user.email
+        }
 
-        if (user.profileImageUrl.isNotBlank()) {
-            Glide.with(this)
-                .load(user.profileImageUrl)
-                .placeholder(R.drawable.ic_profile)
-                .error(R.drawable.ic_profile)
-                .circleCrop()
-                .into(binding.ivAvatar)
-        } else {
-            binding.ivAvatar.setImageResource(R.drawable.ic_profile)
+        if (lastLoadedAvatarUrl != user.profileImageUrl) {
+            lastLoadedAvatarUrl = user.profileImageUrl
+            if (user.profileImageUrl.isNotBlank()) {
+                Glide.with(this)
+                    .load(user.profileImageUrl)
+                    .placeholder(R.drawable.ic_profile)
+                    .error(R.drawable.ic_profile)
+                    .circleCrop()
+                    .into(binding.ivAvatar)
+            } else {
+                binding.ivAvatar.setImageResource(R.drawable.ic_profile)
+            }
         }
     }
 
     override fun onDestroyView() {
         super.onDestroyView()
+        lastLoadedAvatarUrl = null
         _binding = null
     }
 }

@@ -2,8 +2,8 @@ package com.example.book
 
 import android.os.Bundle
 import androidx.navigation.NavController
+import androidx.navigation.NavOptions
 import androidx.navigation.fragment.NavHostFragment
-import androidx.navigation.ui.NavigationUI
 import androidx.navigation.ui.setupWithNavController
 import com.example.book.databinding.ActivityMainBinding
 import com.example.book.ui.base.BaseActivity
@@ -12,6 +12,22 @@ class MainActivity : BaseActivity() {
 
     private lateinit var binding: ActivityMainBinding
     private lateinit var navController: NavController
+
+    private val fastTabNavOptions by lazy {
+        NavOptions.Builder()
+            .setLaunchSingleTop(true)
+            .setRestoreState(true)
+            .setEnterAnim(R.anim.fast_fade_in)
+            .setExitAnim(R.anim.fast_fade_out)
+            .setPopEnterAnim(R.anim.fast_fade_in)
+            .setPopExitAnim(R.anim.fast_fade_out)
+            .setPopUpTo(
+                navController.graph.startDestinationId,
+                inclusive = false,
+                saveState = true
+            )
+            .build()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -25,17 +41,26 @@ class MainActivity : BaseActivity() {
 
         binding.bottomNavigation.setupWithNavController(navController)
 
-        // Smooth tab switching: always pop back to the selected tab's root destination
+        // Fast, state-preserving tab switching with a crisp 90ms fade
         binding.bottomNavigation.setOnItemSelectedListener { item ->
-            val handled = NavigationUI.onNavDestinationSelected(item, navController)
-            if (handled) {
-                navController.popBackStack(item.itemId, inclusive = false)
+            if (navController.currentDestination?.id == item.itemId) {
+                return@setOnItemSelectedListener true
             }
-            handled
+            try {
+                navController.navigate(item.itemId, null, fastTabNavOptions)
+                true
+            } catch (_: IllegalArgumentException) {
+                false
+            }
         }
 
         binding.bottomNavigation.setOnItemReselectedListener { item ->
             navController.popBackStack(item.itemId, inclusive = false)
+        }
+
+        val initialTab = intent.getIntExtra(EXTRA_SELECTED_TAB, 0)
+        if (initialTab != 0 && savedInstanceState == null) {
+            binding.bottomNavigation.selectedItemId = initialTab
         }
     }
 
@@ -46,5 +71,9 @@ class MainActivity : BaseActivity() {
         if (binding.bottomNavigation.selectedItemId != tabId) {
             binding.bottomNavigation.selectedItemId = tabId
         }
+    }
+
+    companion object {
+        const val EXTRA_SELECTED_TAB = "extra_selected_tab"
     }
 }

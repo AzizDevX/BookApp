@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Brand Colors in Dark Mode (High Contrast) -->
+    <color name="colorPrimary">#4C6EF5</color>
+    <color name="primary">#4C6EF5</color>
+    <color name="colorPrimaryDark">#141E61</color>
+    <color name="colorPrimaryVariant">#3B5BDB</color>
+    <color name="colorPrimaryLight">#252B48</color>
+
+    <color name="colorAccent">#FF922B</color>
+    <color name="accent">#FF922B</color>
+    <color name="colorAccentLight">#332615</color>
+    <color name="colorAccentDark">#F59316</color>
+
+    <!-- Dark Canvas & Surfaces -->
+    <color name="colorBackground">#0F1221</color>
+    <color name="bg_light">#0F1221</color>
+    <color name="bg_surface">#0F1221</color>
+    <color name="colorSurface">#1A1F36</color>
+    <color name="card_background">#1A1F36</color>
+    <color name="colorInputBg">#222845</color>
+    <color name="colorInfoBoxBg">#222845</color>
+    <color name="colorError">#FF6B6B</color>
+    <color name="colorErrorLight">#3B1C22</color>
+
+    <!-- Text Colors in Dark Mode -->
+    <color name="colorTextPrimary">#F4F6FC</color>
+    <color name="text_primary">#F4F6FC</color>
+    <color name="colorTextSecondary">#A6AFCB</color>
+    <color name="text_secondary">#A6AFCB</color>
+    <color name="colorTextHint">#757E9E</color>
+    <color name="text_hint">#757E9E</color>
+
+    <!-- Dividers & Borders -->
+    <color name="colorDivider">#2A3152</color>
+    <color name="divider">#2A3152</color>
+    <color name="colorDividerLight">#252B48</color>
+    <color name="colorCardBorder">#2A3152</color>
+    <color name="colorRipple">#4C6EF526</color>
+
+    <!-- Order Statuses in Dark Mode -->
+    <color name="colorStatusPending">#ADB5BD</color>
+    <color name="colorStatusPendingBg">#252B3B</color>
+
+    <color name="colorStatusProcessing">#FFA94D</color>
+    <color name="colorStatusProcessingBg">#362614</color>
+
+    <color name="colorStatusShipped">#74C0FC</color>
+    <color name="colorStatusShippedBg">#172B42</color>
+
+    <color name="colorStatusDelivered">#69DB7C</color>
+    <color name="colorStatusDeliveredBg">#163322</color>
+
+    <color name="colorStatusCancelled">#FF8787</color>
+    <color name="colorStatusCancelledBg">#3B1C22</color>
+
+    <color name="colorSuccess">#51CF66</color>
+    <color name="colorWarning">#FFA94D</color>
+    <color name="colorInfo">#74C0FC</color>
+    <color name="colorRating">#FFA94D</color>
+    <color name="colorFavorite">#FF6B9C</color>
+</resources>

@@ -7,6 +7,7 @@ import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import com.example.book.R
 import com.example.book.databinding.FragmentHomeBinding
+import com.example.book.util.ScrollAnimationHelper
 import com.example.book.util.SessionManager
 
 class HomeFragment : Fragment() {
@@ -28,6 +29,7 @@ class HomeFragment : Fragment() {
         val user = SessionManager(requireContext()).getCurrentUser()
         val firstName = user.fullName.substringBefore(" ").ifBlank { "Reader" }
         binding.tvGreeting.text = "${getString(R.string.lbl_good_morning)}, $firstName"
+        ScrollAnimationHelper.attachScrollReveal(binding.scrollHome)
     }
 
     override fun onDestroyView() {

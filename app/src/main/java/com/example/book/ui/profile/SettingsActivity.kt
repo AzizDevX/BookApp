@@ -15,9 +15,10 @@ import com.example.book.data.BookAppRepository
 import com.example.book.databinding.ActivitySettingsBinding
 import com.example.book.ui.base.BaseActivity
 import com.example.book.util.AppFeedback
-import com.example.book.util.CooldownManager
 import com.example.book.util.LocaleHelper
+import com.example.book.util.ScrollAnimationHelper
 import com.example.book.util.SessionManager
+import com.example.book.util.ThemeHelper
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
 
@@ -27,8 +28,8 @@ class SettingsActivity : BaseActivity() {
 
     private lateinit var binding: ActivitySettingsBinding
     private lateinit var sessionManager: SessionManager
-    private lateinit var cooldownManager: CooldownManager
     private var ignoreBiometricSwitchEvent = false
+    private var ignoreDarkModeSwitchEvent = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -37,9 +38,9 @@ class SettingsActivity : BaseActivity() {
         applySystemBarInsets(topView = binding.toolbarSettings)
 
         sessionManager = SessionManager(this)
-        cooldownManager = CooldownManager(this)
 
         binding.toolbarSettings.setNavigationOnClickListener { finish() }
+        ScrollAnimationHelper.attachScrollReveal(binding.scrollSettings)
         syncCurrentUi()
         setupListeners()
     }
@@ -50,6 +51,10 @@ class SettingsActivity : BaseActivity() {
         binding.switchBiometric.isChecked =
             currentUser.isBiometricEnabled && sessionManager.canUseBiometricLogin()
         ignoreBiometricSwitchEvent = false
+
+        ignoreDarkModeSwitchEvent = true
+        binding.switchDarkMode.isChecked = ThemeHelper.isDarkModeEnabled(this)
+        ignoreDarkModeSwitchEvent = false
 
         binding.tvCurrentLanguage.text = if (LocaleHelper.getLanguage(this) == "fr") {
             getString(R.string.lbl_french)
@@ -68,17 +73,12 @@ class SettingsActivity : BaseActivity() {
             }
         }
 
-        binding.rowLanguage.setOnClickListener { showLanguagePicker() }
-
-        binding.rowChangePassword.setOnClickListener {
-            val remaining = cooldownManager.getRemainingSeconds(CooldownManager.KEY_RESET_PASSWORD)
-            if (remaining > 0) {
-                AppFeedback.showInfo(binding.root, getString(R.string.msg_wait_cooldown, remaining))
-            } else {
-                cooldownManager.startCooldown(CooldownManager.KEY_RESET_PASSWORD)
-                AppFeedback.showSuccess(binding.root, getString(R.string.msg_reset_sent_if_valid))
-            }
+        binding.switchDarkMode.setOnCheckedChangeListener { _, isChecked ->
+            if (ignoreDarkModeSwitchEvent) return@setOnCheckedChangeListener
+            ThemeHelper.setDarkMode(this, isChecked)
         }
+
+        binding.rowLanguage.setOnClickListener { showLanguagePicker() }
     }
 
     private fun startLinkBiometricFlow() {
@@ -225,13 +225,9 @@ class SettingsActivity : BaseActivity() {
         MaterialAlertDialogBuilder(this)
             .setTitle(getString(R.string.lbl_select_language))
             .setSingleChoiceItems(languages, currentIdx) { dialog, which ->
-                LocaleHelper.setLocale(this, codes[which])
                 dialog.dismiss()
-                val intent = Intent(this, MainActivity::class.java).apply {
-                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-                }
-                startActivity(intent)
-                finish()
+                LocaleHelper.setLocale(this, codes[which])
+                recreateSmoothly()
             }
             .show()
     }

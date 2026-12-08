@@ -1,22 +1,30 @@
 package com.example.book.ui.profile
 
 import android.app.DatePickerDialog
+import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.text.InputFilter
 import android.util.Patterns
+import android.widget.ArrayAdapter
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.lifecycleScope
 import com.bumptech.glide.Glide
 import com.example.book.R
 import com.example.book.data.BookAppRepository
 import com.example.book.databinding.ActivityEditProfileBinding
 import com.example.book.model.User
+import com.example.book.ui.auth.ForgotPasswordActivity
 import com.example.book.ui.base.BaseActivity
 import com.example.book.util.AppFeedback
 import com.example.book.util.CloudinaryHelper
 import com.example.book.util.CooldownManager
+import com.example.book.util.CountryPhoneSpec
+import com.example.book.util.EmailService
+import com.example.book.util.PhoneCountryHelper
 import com.example.book.util.SessionManager
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
@@ -30,6 +38,7 @@ class EditProfileActivity : BaseActivity() {
     private lateinit var sessionManager: SessionManager
     private lateinit var cooldownManager: CooldownManager
     private lateinit var currentUser: User
+    private var selectedCountry: CountryPhoneSpec = PhoneCountryHelper.DEFAULT_TUNISIA
 
     private val pickImageLauncher = registerForActivityResult(
         ActivityResultContracts.GetContent()
@@ -50,9 +59,32 @@ class EditProfileActivity : BaseActivity() {
         currentUser = sessionManager.getCurrentUser()
 
         binding.toolbarEditProfile.setNavigationOnClickListener { finish() }
+        setupCountryPhonePicker()
         populateFields(currentUser)
         setupListeners()
         refreshFromRoom()
+    }
+
+    private fun setupCountryPhonePicker() {
+        val adapter = ArrayAdapter(
+            this,
+            android.R.layout.simple_dropdown_item_1line,
+            PhoneCountryHelper.COUNTRIES
+        )
+        binding.actvCountryCode.setAdapter(adapter)
+        binding.actvCountryCode.setText(selectedCountry.shortDisplay(), false)
+        applyCountryPhoneRules(selectedCountry)
+
+        binding.actvCountryCode.setOnItemClickListener { _, _, position, _ ->
+            selectedCountry = PhoneCountryHelper.COUNTRIES[position]
+            binding.tilPhone.error = null
+            applyCountryPhoneRules(selectedCountry)
+        }
+    }
+
+    private fun applyCountryPhoneRules(country: CountryPhoneSpec) {
+        binding.tilPhone.helperText = null
+        binding.etPhone.filters = arrayOf(InputFilter.LengthFilter(country.maxDigits + 3))
     }
 
     private fun refreshFromRoom() {
@@ -70,7 +102,11 @@ class EditProfileActivity : BaseActivity() {
     private fun populateFields(user: User) {
         binding.etFullName.setText(user.fullName)
         binding.etEmail.setText(user.email)
-        binding.etPhone.setText(user.phone)
+        val (country, localPhone) = PhoneCountryHelper.parseStoredPhone(user.phone)
+        selectedCountry = country
+        binding.actvCountryCode.setText(country.shortDisplay(), false)
+        applyCountryPhoneRules(country)
+        binding.etPhone.setText(localPhone)
         binding.etDob.setText(user.dateOfBirth)
 
         when (user.gender.lowercase()) {
@@ -102,6 +138,7 @@ class EditProfileActivity : BaseActivity() {
     }
 
     private fun setupListeners() {
+        binding.etPhone.doAfterTextChanged { binding.tilPhone.error = null }
         binding.btnChangePhoto.setOnClickListener { showPhotoOptionsDialog() }
         binding.ivEditAvatar.setOnClickListener { showPhotoOptionsDialog() }
 
@@ -122,7 +159,30 @@ class EditProfileActivity : BaseActivity() {
             }
 
             cooldownManager.startCooldown(CooldownManager.KEY_RESET_PASSWORD)
-            AppFeedback.showSuccess(binding.root, getString(R.string.msg_reset_sent_if_valid))
+            val resetCode = (100000..999999).random().toString()
+            lifecycleScope.launch {
+                val sendResult = EmailService.sendPasswordReset(
+                    context = this@EditProfileActivity,
+                    toEmail = email,
+                    code = resetCode
+                )
+                if (sendResult.sentOverEmail) {
+                    AppFeedback.showSuccess(binding.root, getString(R.string.msg_reset_sent))
+                } else if (!sendResult.errorMessage.isNullOrBlank()) {
+                    AppFeedback.showError(binding.root, "Email error: ${sendResult.errorMessage}")
+                } else {
+                    AppFeedback.showInfo(
+                        binding.root,
+                        getString(R.string.msg_reset_code_demo, email, resetCode)
+                    )
+                }
+                startActivity(
+                    Intent(this@EditProfileActivity, ForgotPasswordActivity::class.java).apply {
+                        putExtra(ForgotPasswordActivity.EXTRA_EMAIL, email)
+                        putExtra(ForgotPasswordActivity.EXTRA_EXPECTED_CODE, resetCode)
+                    }
+                )
+            }
         }
 
         binding.btnSaveChanges.setOnClickListener { saveProfileChanges() }
@@ -227,6 +287,19 @@ class EditProfileActivity : BaseActivity() {
             return
         }
 
+        val formattedPhone = if (phone.isNotEmpty()) {
+            PhoneCountryHelper.validateAndFormat(selectedCountry, phone) ?: run {
+                binding.tilPhone.error = getString(
+                    R.string.err_invalid_phone,
+                    selectedCountry.name,
+                    selectedCountry.example
+                )
+                return
+            }
+        } else {
+            ""
+        }
+
         val gender = when (binding.toggleGender.checkedButtonId) {
             R.id.btn_gender_male -> "Male"
             R.id.btn_gender_female -> "Female"
@@ -237,7 +310,7 @@ class EditProfileActivity : BaseActivity() {
         val updatedUser = currentUser.copy(
             fullName = fullName,
             email = email,
-            phone = phone,
+            phone = formattedPhone,
             gender = gender,
             dateOfBirth = dob
         )

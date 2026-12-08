@@ -20,6 +20,7 @@ import com.example.book.ui.base.BaseActivity
 import com.example.book.util.AppFeedback
 import com.example.book.util.CooldownManager
 import com.example.book.util.CountryPhoneSpec
+import com.example.book.util.EmailService
 import com.example.book.util.PhoneCountryHelper
 import com.example.book.util.SessionManager
 import com.google.android.gms.auth.api.signin.GoogleSignIn
@@ -111,7 +112,7 @@ class RegisterActivity : BaseActivity() {
     }
 
     private fun applyCountryPhoneRules(country: CountryPhoneSpec) {
-        binding.tilPhone.helperText = "${country.name}: ${country.example}"
+        binding.tilPhone.helperText = null
         binding.etPhone.filters = arrayOf(InputFilter.LengthFilter(country.maxDigits + 3))
     }
 
@@ -213,10 +214,26 @@ class RegisterActivity : BaseActivity() {
         cooldownManager.startCooldown(CooldownManager.KEY_VERIFY_EMAIL)
         startResendCountdown()
 
-        AppFeedback.showInfo(
-            binding.root,
-            getString(R.string.msg_code_sent_demo, pendingEmail, generatedCode)
-        )
+        lifecycleScope.launch {
+            val result = EmailService.sendVerificationCode(
+                context = this@RegisterActivity,
+                toEmail = pendingEmail,
+                code = generatedCode
+            )
+            if (result.sentOverEmail) {
+                AppFeedback.showSuccess(
+                    binding.root,
+                    getString(R.string.msg_code_sent_email, pendingEmail)
+                )
+            } else if (!result.errorMessage.isNullOrBlank()) {
+                AppFeedback.showError(binding.root, "Email error: ${result.errorMessage}")
+            } else {
+                AppFeedback.showInfo(
+                    binding.root,
+                    getString(R.string.msg_code_sent_demo, pendingEmail, generatedCode)
+                )
+            }
+        }
     }
 
     private fun resendVerificationCode() {

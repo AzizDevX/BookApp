@@ -3,6 +3,7 @@ package com.example.book.ui.profile
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.text.InputFilter
 import android.widget.ArrayAdapter
 import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.lifecycleScope
@@ -12,6 +13,8 @@ import com.example.book.databinding.ActivityAddAddressBinding
 import com.example.book.model.Address
 import com.example.book.ui.base.BaseActivity
 import com.example.book.util.AppFeedback
+import com.example.book.util.CountryPhoneSpec
+import com.example.book.util.PhoneCountryHelper
 import com.example.book.util.SessionManager
 import kotlinx.coroutines.launch
 
@@ -22,6 +25,7 @@ class AddAddressActivity : BaseActivity() {
     private lateinit var binding: ActivityAddAddressBinding
     private var editingAddressId: String = ""
     private var existingCreatedAt: Long = 0L
+    private var selectedCountry: CountryPhoneSpec = PhoneCountryHelper.DEFAULT_TUNISIA
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -32,8 +36,31 @@ class AddAddressActivity : BaseActivity() {
         binding.toolbarAddAddress.setNavigationOnClickListener { finish() }
 
         setupGovernoratesDropdown()
+        setupCountryPhonePicker()
         populateInitialData()
         setupListeners()
+    }
+
+    private fun setupCountryPhonePicker() {
+        val adapter = ArrayAdapter(
+            this,
+            android.R.layout.simple_dropdown_item_1line,
+            PhoneCountryHelper.COUNTRIES
+        )
+        binding.actvAddressCountryCode.setAdapter(adapter)
+        binding.actvAddressCountryCode.setText(selectedCountry.shortDisplay(), false)
+        applyCountryPhoneRules(selectedCountry)
+
+        binding.actvAddressCountryCode.setOnItemClickListener { _, _, position, _ ->
+            selectedCountry = PhoneCountryHelper.COUNTRIES[position]
+            binding.tilAddressPhone.error = null
+            applyCountryPhoneRules(selectedCountry)
+        }
+    }
+
+    private fun applyCountryPhoneRules(country: CountryPhoneSpec) {
+        binding.tilAddressPhone.helperText = null
+        binding.etAddressPhone.filters = arrayOf(InputFilter.LengthFilter(country.maxDigits + 3))
     }
 
     private fun setupGovernoratesDropdown() {
@@ -58,7 +85,13 @@ class AddAddressActivity : BaseActivity() {
                 else -> binding.toggleAddressType.check(R.id.btn_type_home)
             }
             binding.etAddressName.setText(intent.getStringExtra(EXTRA_FULL_NAME))
-            binding.etAddressPhone.setText(intent.getStringExtra(EXTRA_PHONE))
+            val (country, localPhone) = PhoneCountryHelper.parseStoredPhone(
+                intent.getStringExtra(EXTRA_PHONE).orEmpty()
+            )
+            selectedCountry = country
+            binding.actvAddressCountryCode.setText(country.shortDisplay(), false)
+            applyCountryPhoneRules(country)
+            binding.etAddressPhone.setText(localPhone)
             binding.etAddressStreet.setText(intent.getStringExtra(EXTRA_STREET))
             binding.etAddressCity.setText(intent.getStringExtra(EXTRA_CITY))
             binding.actvGovernorate.setText(intent.getStringExtra(EXTRA_GOVERNORATE), false)
@@ -66,7 +99,11 @@ class AddAddressActivity : BaseActivity() {
         } else {
             val user = SessionManager(this).getCurrentUser()
             binding.etAddressName.setText(user.fullName)
-            binding.etAddressPhone.setText(user.phone)
+            val (country, localPhone) = PhoneCountryHelper.parseStoredPhone(user.phone)
+            selectedCountry = country
+            binding.actvAddressCountryCode.setText(country.shortDisplay(), false)
+            applyCountryPhoneRules(country)
+            binding.etAddressPhone.setText(localPhone)
         }
     }
 
@@ -94,8 +131,16 @@ class AddAddressActivity : BaseActivity() {
             binding.tilAddressName.error = getString(R.string.err_field_required)
             valid = false
         }
+        val formattedPhone = PhoneCountryHelper.validateAndFormat(selectedCountry, phone)
         if (phone.isEmpty()) {
             binding.tilAddressPhone.error = getString(R.string.err_field_required)
+            valid = false
+        } else if (formattedPhone == null) {
+            binding.tilAddressPhone.error = getString(
+                R.string.err_invalid_phone,
+                selectedCountry.name,
+                selectedCountry.example
+            )
             valid = false
         }
         if (street.isEmpty()) {
@@ -125,7 +170,7 @@ class AddAddressActivity : BaseActivity() {
             id = editingAddressId,
             label = label,
             fullName = fullName,
-            phone = phone,
+            phone = formattedPhone ?: phone,
             street = street,
             city = city,
             governorate = governorate,

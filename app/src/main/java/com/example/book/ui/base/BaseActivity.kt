@@ -1,6 +1,8 @@
 package com.example.book.ui.base
 
 import android.content.Context
+import android.content.Intent
+import android.content.res.Configuration
 import android.os.Bundle
 import android.view.View
 import androidx.appcompat.app.AppCompatActivity
@@ -16,11 +18,8 @@ import com.example.book.util.LocaleHelper
  */
 open class BaseActivity : AppCompatActivity() {
 
-    /**
-     * Override to `true` on screens with a dark navy top header (e.g. Splash, Login, Register)
-     * so status bar clock/notification icons render in white.
-     */
     protected open val useLightStatusBarIcons: Boolean = false
+    private var appliedLanguage: String = ""
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(LocaleHelper.applySavedLocale(newBase))
@@ -28,16 +27,39 @@ open class BaseActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        appliedLanguage = LocaleHelper.getLanguage(this)
         WindowCompat.setDecorFitsSystemWindows(window, false)
+
+        val isNightMode = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+            Configuration.UI_MODE_NIGHT_YES
+
         val controller = WindowInsetsControllerCompat(window, window.decorView)
-        controller.isAppearanceLightStatusBars = !useLightStatusBarIcons
-        controller.isAppearanceLightNavigationBars = true
+        controller.isAppearanceLightStatusBars = !useLightStatusBarIcons && !isNightMode
+        controller.isAppearanceLightNavigationBars = !isNightMode
     }
 
-    /**
-     * Smoothly pads a top view below the status bar (clock/notch) and optionally pads
-     * a bottom view above the gesture/navigation bar.
-     */
+    override fun onResume() {
+        super.onResume()
+        val currentLanguage = LocaleHelper.getLanguage(this)
+        if (appliedLanguage.isNotEmpty() && appliedLanguage != currentLanguage) {
+            appliedLanguage = currentLanguage
+            recreate()
+        }
+    }
+
+    fun recreateSmoothly(extraOverrides: (Intent.() -> Unit)? = null) {
+        val restartIntent = Intent(intent).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION)
+            extraOverrides?.invoke(this)
+        }
+        finish()
+        @Suppress("DEPRECATION")
+        overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
+        startActivity(restartIntent)
+        @Suppress("DEPRECATION")
+        overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
+    }
+
     protected fun applySystemBarInsets(
         topView: View? = null,
         bottomView: View? = null

@@ -248,6 +248,11 @@
     <string name="err_invalid_code">Invalid verification code. Please check and try again.</string>
     <string name="err_email_already_registered">This email is already registered</string>
     <string name="msg_code_sent_demo">Verification code sent to %1$s (Code: %2$s)</string>
+    <string name="msg_code_sent_email">Verification code sent to %1$s. Check your inbox.</string>
+    <string name="msg_reset_code_demo">Reset code sent to %1$s (Code: %2$s)</string>
+    <string name="hint_new_password">New Password</string>
+    <string name="btn_reset_password">Reset Password</string>
+    <string name="msg_password_reset_success">Password updated! You can now sign in.</string>
     <string name="btn_back">Back</string>
     <string name="err_invalid_phone">Enter a valid %1$s number (e.g. %2$s)</string>
 
@@ -261,6 +266,8 @@
     <string name="msg_biometric_enable_in_settings">Enable Face ID in Profile → Settings after signing in</string>
     <string name="msg_no_biometric_account">No account is linked with Face ID on this device yet. Sign in first, then enable it in Settings.</string>
     <string name="lbl_choose_biometric_account">Select Account for Face ID</string>
+    <string name="lbl_help_msg">Need help with your orders or account? Contact our Tunisia support team at support@bookapp.tn</string>
+    <string name="lbl_ok">OK</string>
     <string name="lbl_no_orders_subtitle">Your orders will appear here once you place them</string>
     <string name="placeholder_category">Category</string>
 </resources>

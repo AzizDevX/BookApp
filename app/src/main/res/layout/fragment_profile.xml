@@ -9,6 +9,7 @@
     tools:context=".ui.profile.ProfileFragment">
 
     <androidx.core.widget.NestedScrollView
+        android:id="@+id/scroll_profile"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:fillViewport="true">
@@ -506,48 +507,6 @@
                             android:layout_marginStart="14dp"
                             android:layout_weight="1"
                             android:text="@string/lbl_notifications"
-                            android:textColor="@color/colorTextPrimary"
-                            android:textSize="15sp" />
-
-                        <ImageView
-                            android:layout_width="18dp"
-                            android:layout_height="18dp"
-                            android:contentDescription="@null"
-                            android:src="@drawable/ic_chevron_right"
-                            app:tint="@color/colorTextHint" />
-                    </LinearLayout>
-
-                    <View
-                        android:layout_width="match_parent"
-                        android:layout_height="1dp"
-                        android:layout_marginHorizontal="16dp"
-                        android:background="@color/colorDividerLight" />
-
-                    <!-- Settings Row -->
-                    <LinearLayout
-                        android:id="@+id/row_settings"
-                        android:layout_width="match_parent"
-                        android:layout_height="52dp"
-                        android:background="?attr/selectableItemBackground"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal"
-                        android:paddingHorizontal="16dp">
-
-                        <ImageView
-                            android:layout_width="22dp"
-                            android:layout_height="22dp"
-                            android:contentDescription="@string/lbl_settings"
-                            android:src="@drawable/ic_settings"
-                            app:tint="@color/colorPrimary" />
-
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="14dp"
-                            android:layout_weight="1"
-                            android:text="@string/lbl_settings"
                             android:textColor="@color/colorTextPrimary"
                             android:textSize="15sp" />
 

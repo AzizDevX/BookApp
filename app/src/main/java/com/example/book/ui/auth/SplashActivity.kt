@@ -5,10 +5,14 @@ import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import androidx.lifecycle.lifecycleScope
 import com.example.book.MainActivity
+import com.example.book.data.local.AppDatabase
 import com.example.book.databinding.ActivitySplashBinding
 import com.example.book.ui.base.BaseActivity
 import com.example.book.util.SessionManager
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 @SuppressLint("CustomSplashScreen")
 class SplashActivity : BaseActivity() {
@@ -34,6 +38,11 @@ class SplashActivity : BaseActivity() {
         setContentView(binding.root)
         applySystemBarInsets(topView = binding.layoutSplash, bottomView = binding.layoutSplash)
 
+        // Pre-warm Room DB on IO thread during splash so first screen opens immediately
+        lifecycleScope.launch(Dispatchers.IO) {
+            AppDatabase.getInstance(applicationContext).openHelper.writableDatabase
+        }
+
         handler.postDelayed(navigateRunnable, SPLASH_DELAY_MS)
     }
 
@@ -43,6 +52,6 @@ class SplashActivity : BaseActivity() {
     }
 
     companion object {
-        private const val SPLASH_DELAY_MS = 800L
+        private const val SPLASH_DELAY_MS = 350L
     }
 }

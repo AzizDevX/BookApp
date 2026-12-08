@@ -7,19 +7,27 @@ import java.util.Locale
 object LocaleHelper {
     private const val PREFS_NAME = "app_settings"
     private const val KEY_LANG = "selected_language"
+    @Volatile
+    private var cachedLang: String? = null
 
     fun setLocale(context: Context, languageCode: String): Context {
+        cachedLang = languageCode
         persistLanguage(context, languageCode)
         return updateResources(context, languageCode)
     }
 
     fun applySavedLocale(context: Context): Context {
-        return updateResources(context, getLanguage(context))
+        val lang = getLanguage(context)
+        return updateResources(context, lang)
     }
 
     fun getLanguage(context: Context): String {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        return prefs.getString(KEY_LANG, Locale.getDefault().language) ?: "en"
+        cachedLang?.let { return it }
+        val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val resolved = prefs.getString(KEY_LANG, null)
+            ?: if (Locale.getDefault().language == "fr") "fr" else "en"
+        cachedLang = resolved
+        return resolved
     }
 
     private fun persistLanguage(context: Context, languageCode: String) {

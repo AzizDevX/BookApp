@@ -158,6 +158,19 @@ object BookAppRepository {
         return Result.success(updated.toModel())
     }
 
+    suspend fun resetPassword(
+        context: Context,
+        email: String,
+        newPassword: String
+    ): Result<Unit> {
+        val cleanEmail = email.trim().lowercase()
+        val dao = db(context).userDao()
+        val entity = dao.getUserByEmail(cleanEmail)
+            ?: return Result.failure(IllegalStateException("User not found"))
+        dao.upsertUser(entity.copy(passwordHash = hashPassword(newPassword)))
+        return Result.success(Unit)
+    }
+
     // ==================== Favorites & Cart ====================
 
     fun observeFavorites(context: Context, userId: String): Flow<List<Book>> {

@@ -170,7 +170,7 @@
 
     <!-- Currency -->
     <string name="lbl_dzd">DZD</string>
-    <string name="lbl_currency_format">%1$s DZD</string>
+    <string name="lbl_currency_format">%1$s TND</string>
 
     <!-- Book detail & placeholders -->
     <string name="cd_book_cover">Book cover</string>
@@ -270,4 +270,34 @@
     <string name="lbl_ok">OK</string>
     <string name="lbl_no_orders_subtitle">Your orders will appear here once you place them</string>
     <string name="placeholder_category">Category</string>
+    <string name="msg_added_to_cart">%1$s added to cart</string>
+    <string name="btn_view_cart">View Cart</string>
+    <string name="lbl_notif_cart_title">Added to Cart</string>
+    <string name="lbl_notif_cart_body">%1$s (%2$s TND) is now in your cart</string>
+    <string name="msg_added_to_favorites">Added to favorites</string>
+    <string name="msg_removed_from_favorites">Removed from favorites</string>
+    <string name="btn_cancel_order">Cancel Order</string>
+    <string name="msg_cancel_order_confirm">Are you sure you want to cancel this order?</string>
+    <string name="msg_order_cancelled">Order cancelled</string>
+    <string name="err_cannot_cancel_order">Only pending or processing orders can be cancelled</string>
+    <string name="lbl_price_range">Max Price (TND)</string>
+    <string name="lbl_min_rating">Minimum Rating</string>
+    <string name="lbl_use_gps_map">GPS / Map</string>
+    <string name="lbl_pick_on_map">Pick Address on Map</string>
+    <string name="lbl_confirm_location">Confirm Location</string>
+    <string name="lbl_my_location">My GPS Location</string>
+    <string name="btn_next">Next</string>
+    <string name="btn_previous">Previous</string>
+    <string name="err_select_address_first">Please add or select a shipping address to continue</string>
+    <string name="lbl_books_found_count">%1$d Books found</string>
+    <string name="lbl_step_1_address">1. Shipping Address</string>
+    <string name="lbl_step_2_payment">2. Payment Method</string>
+    <string name="lbl_step_3_review">3. Order Review</string>
+    <string name="lbl_reset">Reset</string>
+    <string name="lbl_book_details">Book Details</string>
+    <string name="lbl_gps_off_title">Location is Turned Off</string>
+    <string name="lbl_gps_off_msg">Turn on GPS / Location Services so we can detect your current street address.</string>
+    <string name="btn_turn_on_gps">Turn On GPS</string>
+    <string name="msg_gps_finding">Detecting your GPS location…</string>
+    <string name="lbl_favorites">Favorites</string>
 </resources>

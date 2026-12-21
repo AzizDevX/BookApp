@@ -22,14 +22,15 @@
         android:padding="12dp"
         android:gravity="center_vertical">
 
-        <ImageView
+        <com.google.android.material.imageview.ShapeableImageView
             android:id="@+id/iv_wishlist_book"
-            android:layout_width="70dp"
-            android:layout_height="95dp"
+            android:layout_width="76dp"
+            android:layout_height="108dp"
             android:scaleType="centerCrop"
             android:contentDescription="@string/cd_book_cover"
             android:src="@drawable/ic_book_logo"
-            android:background="@color/colorPrimaryLight" />
+            android:background="@color/colorPrimaryLight"
+            app:shapeAppearanceOverlay="@style/ShapeAppearance.BookCover" />
 
         <LinearLayout
             android:layout_width="0dp"

@@ -780,6 +780,18 @@
 
             </androidx.cardview.widget.CardView>
 
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_cancel_order"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="16dp"
+                android:text="@string/btn_cancel_order"
+                android:textColor="@color/colorError"
+                android:visibility="gone"
+                app:cornerRadius="12dp"
+                app:strokeColor="@color/colorError" />
+
         </LinearLayout>
 
     </androidx.core.widget.NestedScrollView>

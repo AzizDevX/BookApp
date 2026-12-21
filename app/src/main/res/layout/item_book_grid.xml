@@ -17,13 +17,15 @@
         android:layout_height="wrap_content">
 
         <!-- Cover Image -->
-        <ImageView
+        <com.google.android.material.imageview.ShapeableImageView
             android:id="@+id/iv_book_cover"
             android:layout_width="match_parent"
-            android:layout_height="170dp"
+            android:layout_height="185dp"
+            android:layout_margin="8dp"
             android:scaleType="centerCrop"
-            android:src="@drawable/ic_book"
-            android:background="#E8EAF6"
+            android:src="@drawable/ic_book_logo"
+            android:background="@color/colorPrimaryLight"
+            app:shapeAppearanceOverlay="@style/ShapeAppearance.BookCover"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent" />

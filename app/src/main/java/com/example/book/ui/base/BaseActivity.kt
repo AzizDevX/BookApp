@@ -64,13 +64,26 @@ open class BaseActivity : AppCompatActivity() {
         topView: View? = null,
         bottomView: View? = null
     ) {
-        val initialTop = topView?.paddingTop ?: 0
+        val actualTopView = if (topView?.parent is com.google.android.material.appbar.AppBarLayout) {
+            topView.parent as View
+        } else {
+            topView
+        }
+        val initialTop = actualTopView?.paddingTop ?: 0
+        val initialTopHeight = actualTopView?.layoutParams?.height ?: -1
         val initialBottom = bottomView?.paddingBottom ?: 0
 
-        val target = topView ?: bottomView ?: window.decorView
+        val target = actualTopView ?: bottomView ?: window.decorView
         ViewCompat.setOnApplyWindowInsetsListener(target) { _, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            topView?.updatePadding(top = initialTop + bars.top)
+            actualTopView?.let { tv ->
+                if (initialTopHeight > 0 && tv.layoutParams != null) {
+                    tv.layoutParams = tv.layoutParams.apply {
+                        height = initialTopHeight + bars.top
+                    }
+                }
+                tv.updatePadding(top = initialTop + bars.top)
+            }
             bottomView?.updatePadding(bottom = initialBottom + bars.bottom)
             insets
         }

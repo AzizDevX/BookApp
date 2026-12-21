@@ -147,9 +147,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:checked="true"
-                    android:text="@string/cat_all"
-                    app:chipBackgroundColor="@color/colorPrimary"
-                    android:textColor="@color/colorWhite" />
+                    android:text="@string/cat_all" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chip_fiction"
@@ -325,15 +323,15 @@
                         android:layout_height="wrap_content"
                         android:padding="10dp">
 
-                        <ImageView
+                        <com.google.android.material.imageview.ShapeableImageView
                             android:id="@+id/iv_featured_cover_1"
                             android:layout_width="match_parent"
-                            android:layout_height="140dp"
+                            android:layout_height="155dp"
                             android:background="@color/colorPrimaryLight"
                             android:contentDescription="@string/cd_book_cover"
-                            android:padding="24dp"
-                            android:scaleType="centerInside"
+                            android:scaleType="centerCrop"
                             android:src="@drawable/ic_book_logo"
+                            app:shapeAppearanceOverlay="@style/ShapeAppearance.BookCover"
                             app:layout_constraintEnd_toEndOf="parent"
                             app:layout_constraintStart_toStartOf="parent"
                             app:layout_constraintTop_toTopOf="parent" />
@@ -417,15 +415,15 @@
                         android:layout_height="wrap_content"
                         android:padding="10dp">
 
-                        <ImageView
+                        <com.google.android.material.imageview.ShapeableImageView
                             android:id="@+id/iv_featured_cover_2"
                             android:layout_width="match_parent"
-                            android:layout_height="140dp"
+                            android:layout_height="155dp"
                             android:background="@color/colorPrimaryLight"
                             android:contentDescription="@string/cd_book_cover"
-                            android:padding="24dp"
-                            android:scaleType="centerInside"
+                            android:scaleType="centerCrop"
                             android:src="@drawable/ic_book_logo"
+                            app:shapeAppearanceOverlay="@style/ShapeAppearance.BookCover"
                             app:layout_constraintEnd_toEndOf="parent"
                             app:layout_constraintStart_toStartOf="parent"
                             app:layout_constraintTop_toTopOf="parent" />

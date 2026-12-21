@@ -186,101 +186,21 @@
             </LinearLayout>
         </LinearLayout>
 
-        <!-- Info Banner Box -->
-        <LinearLayout
-            android:id="@+id/layout_delivery_status_box"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:background="@drawable/bg_info_box"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:padding="12dp">
-
-            <ImageView
-                android:layout_width="22dp"
-                android:layout_height="22dp"
-                android:contentDescription="@string/lbl_delivery_info"
-                android:src="@drawable/ic_truck"
-                app:tint="@color/colorPrimary" />
-
-            <TextView
-                android:id="@+id/tv_order_summary"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="10dp"
-                android:layout_weight="1"
-                android:textColor="@color/colorTextPrimary"
-                android:textSize="12sp"
-                tools:text="Your order is being prepared for shipment." />
-        </LinearLayout>
-
-        <!-- Optional Book Thumbnails Row (shown when populated) -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:visibility="gone"
-            tools:visibility="gone">
-
-            <ImageView
-                android:id="@+id/iv_book_cover_1"
-                android:layout_width="36dp"
-                android:layout_height="48dp"
-                android:background="@color/colorPrimaryLight"
-                android:contentDescription="@string/lbl_order_items"
-                android:scaleType="centerCrop" />
-
-            <ImageView
-                android:id="@+id/iv_book_cover_2"
-                android:layout_width="36dp"
-                android:layout_height="48dp"
-                android:layout_marginStart="4dp"
-                android:background="@color/colorPrimaryLight"
-                android:contentDescription="@string/lbl_order_items"
-                android:scaleType="centerCrop"
-                android:visibility="gone" />
-
-            <ImageView
-                android:id="@+id/iv_book_cover_3"
-                android:layout_width="36dp"
-                android:layout_height="48dp"
-                android:layout_marginStart="4dp"
-                android:background="@color/colorPrimaryLight"
-                android:contentDescription="@string/lbl_order_items"
-                android:scaleType="centerCrop"
-                android:visibility="gone" />
-
-            <TextView
-                android:id="@+id/tv_more_items"
-                android:layout_width="36dp"
-                android:layout_height="48dp"
-                android:layout_marginStart="4dp"
-                android:background="@color/colorPrimaryLight"
-                android:gravity="center"
-                android:textColor="@color/colorPrimary"
-                android:textSize="11sp"
-                android:textStyle="bold"
-                android:visibility="gone" />
-        </LinearLayout>
-
-        <!-- Track Package Outlined Button -->
+        <!-- Cancel Order Button (only shown when order is not delivered or already cancelled) -->
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/btn_track_package"
+            android:id="@+id/btn_cancel_order"
             style="@style/Widget.Material3.Button.OutlinedButton"
             android:layout_width="match_parent"
-            android:layout_height="42dp"
+            android:layout_height="40dp"
             android:layout_marginTop="12dp"
             android:insetTop="0dp"
             android:insetBottom="0dp"
-            android:text="@string/btn_track_order"
-            android:textColor="@color/colorTextPrimary"
+            android:text="@string/btn_cancel_order"
+            android:textColor="@color/colorError"
             android:textSize="13sp"
             android:textStyle="bold"
             app:cornerRadius="10dp"
-            app:strokeColor="@color/colorDivider"
+            app:strokeColor="@color/colorError"
             app:strokeWidth="1dp" />
 
     </LinearLayout>

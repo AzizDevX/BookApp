@@ -31,6 +31,7 @@ object ScrollAnimationHelper {
      * Fast (110ms) directional item motion when scrolling RecyclerViews up or down.
      */
     fun attachRecyclerViewScrollAnimation(recyclerView: RecyclerView) {
+        if (!recyclerView.isNestedScrollingEnabled) return
         var lastDirection = 1
         recyclerView.addOnScrollListener(object : RecyclerView.OnScrollListener() {
             override fun onScrolled(rv: RecyclerView, dx: Int, dy: Int) {

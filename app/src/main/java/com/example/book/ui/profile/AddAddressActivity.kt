@@ -1,10 +1,12 @@
 package com.example.book.ui.profile
 
+import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.text.InputFilter
 import android.widget.ArrayAdapter
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.lifecycleScope
 import com.example.book.R
@@ -26,6 +28,22 @@ class AddAddressActivity : BaseActivity() {
     private var editingAddressId: String = ""
     private var existingCreatedAt: Long = 0L
     private var selectedCountry: CountryPhoneSpec = PhoneCountryHelper.DEFAULT_TUNISIA
+
+    private val mapPickerLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == RESULT_OK && result.data != null) {
+            val street = result.data?.getStringExtra(MapPickerActivity.EXTRA_STREET).orEmpty()
+            val city = result.data?.getStringExtra(MapPickerActivity.EXTRA_CITY).orEmpty()
+            val gov = result.data?.getStringExtra(MapPickerActivity.EXTRA_GOVERNORATE).orEmpty()
+
+            if (street.isNotBlank()) binding.etAddressStreet.setText(street)
+            if (city.isNotBlank()) binding.etAddressCity.setText(city)
+            if (gov.isNotBlank() && gov in TUNISIA_GOVERNORATES) {
+                binding.actvGovernorate.setText(gov, false)
+            }
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -114,6 +132,10 @@ class AddAddressActivity : BaseActivity() {
         binding.etAddressCity.doAfterTextChanged { binding.tilAddressCity.error = null }
         binding.actvGovernorate.setOnItemClickListener { _, _, _, _ ->
             binding.tilAddressGovernorate.error = null
+        }
+
+        binding.btnPickGpsMap.setOnClickListener {
+            mapPickerLauncher.launch(Intent(this, MapPickerActivity::class.java))
         }
 
         binding.btnSaveAddress.setOnClickListener { saveAddress() }

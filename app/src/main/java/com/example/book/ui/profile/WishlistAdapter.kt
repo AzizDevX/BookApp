@@ -9,6 +9,7 @@ import com.bumptech.glide.Glide
 import com.example.book.R
 import com.example.book.databinding.ItemWishlistBinding
 import com.example.book.model.Book
+import com.example.book.util.CartNotificationHelper
 
 class WishlistAdapter(
     private val onBookClick: (Book) -> Unit,
@@ -36,7 +37,7 @@ class WishlistAdapter(
             binding.tvWishlistAuthor.text = book.author
             binding.tvWishlistPrice.text = binding.root.context.getString(
                 R.string.lbl_currency_format,
-                String.format("%.0f", book.price)
+                CartNotificationHelper.formatTnd(book.price)
             )
 
             if (book.coverUrl.isNotBlank()) {

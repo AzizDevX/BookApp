@@ -26,9 +26,9 @@
         android:id="@+id/tab_layout_orders"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:background="#FFFFFF"
+        android:background="@color/colorSurface"
         android:elevation="2dp"
-        app:tabTextColor="#757575"
+        app:tabTextColor="@color/colorTextSecondary"
         app:tabSelectedTextColor="@color/colorPrimary"
         app:tabIndicatorColor="@color/colorPrimary"
         app:tabIndicatorHeight="3dp"
@@ -50,7 +50,12 @@
         <com.google.android.material.tabs.TabItem
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/lbl_completed" />
+            android:text="@string/lbl_delivered" />
+
+        <com.google.android.material.tabs.TabItem
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/lbl_cancelled" />
 
     </com.google.android.material.tabs.TabLayout>
 

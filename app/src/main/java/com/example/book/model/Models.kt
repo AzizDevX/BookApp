@@ -26,7 +26,15 @@ data class Book(
     val language: String = "FR",
     val rating: Float = 0f,
     val inStock: Boolean = true
-)
+) {
+    fun categoriesList(): List<String> =
+        category.split(",").map { it.trim() }.filter { it.isNotEmpty() }
+
+    fun matchesCategory(target: String): Boolean {
+        if (target.isBlank() || target.equals("ALL", ignoreCase = true)) return true
+        return categoriesList().any { it.equals(target.trim(), ignoreCase = true) }
+    }
+}
 
 data class CartItem(
     val book: Book,
@@ -49,7 +57,7 @@ data class Order(
     val orderNumber: String = "",
     val items: List<CartItem> = emptyList(),
     val totalAmount: Double = 0.0,
-    val deliveryFee: Double = 400.0,
+    val deliveryFee: Double = 7.0,
     val status: OrderStatus = OrderStatus.PENDING,
     val deliveryAddress: String = "",
     val recipientName: String = "",

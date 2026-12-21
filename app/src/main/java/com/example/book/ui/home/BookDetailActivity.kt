@@ -1,15 +1,19 @@
 package com.example.book.ui.home
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.lifecycle.lifecycleScope
 import com.bumptech.glide.Glide
+import com.example.book.MainActivity
 import com.example.book.R
 import com.example.book.data.BookAppRepository
 import com.example.book.databinding.ActivityBookDetailBinding
 import com.example.book.model.Book
 import com.example.book.ui.base.BaseActivity
 import com.example.book.util.AppFeedback
+import com.example.book.util.CartNotificationHelper
 import com.example.book.util.SessionManager
+import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.launch
 
 class BookDetailActivity : BaseActivity() {
@@ -23,7 +27,7 @@ class BookDetailActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityBookDetailBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        applySystemBarInsets(topView = binding.toolbar)
+        applySystemBarInsets(topView = binding.appBarLayout)
 
         binding.toolbar.setNavigationOnClickListener { finish() }
 
@@ -45,10 +49,13 @@ class BookDetailActivity : BaseActivity() {
     }
 
     private fun bindBook(book: Book) {
-        binding.collapsingToolbar.title = book.title
+        binding.toolbar.title = book.title
         binding.tvTitle.text = book.title
         binding.tvAuthor.text = book.author
-        binding.tvPrice.text = getString(R.string.lbl_currency_format, String.format("%.0f", book.price))
+        binding.tvPrice.text = getString(
+            R.string.lbl_currency_format,
+            CartNotificationHelper.formatTnd(book.price)
+        )
         binding.ratingBar.rating = book.rating
         binding.tvRating.text = String.format("%.1f", book.rating)
         binding.chipPages.text = if (book.pages > 0) "${book.pages} ${getString(R.string.lbl_pages)}" else getString(R.string.lbl_pages)
@@ -74,13 +81,60 @@ class BookDetailActivity : BaseActivity() {
             binding.tvDescription.maxLines = if (isExpanded) Int.MAX_VALUE else 4
         }
 
+        val uid = SessionManager(this).getCurrentUser().id
+        if (uid.isNotBlank() && book.id.isNotBlank()) {
+            lifecycleScope.launch {
+                val isFav = BookAppRepository.isFavorite(this@BookDetailActivity, uid, book.id)
+                binding.btnFavorite.alpha = if (isFav) 1.0f else 0.45f
+            }
+        }
+
+        binding.btnFavorite.setOnClickListener {
+            if (uid.isBlank() || book.id.isBlank()) return@setOnClickListener
+            lifecycleScope.launch {
+                val isNowFav = BookAppRepository.toggleFavorite(this@BookDetailActivity, uid, book)
+                binding.btnFavorite.alpha = if (isNowFav) 1.0f else 0.45f
+                AppFeedback.showInfo(
+                    binding.root,
+                    getString(
+                        if (isNowFav) R.string.msg_added_to_favorites
+                        else R.string.msg_removed_from_favorites
+                    )
+                )
+            }
+        }
+
+        binding.fabShare.setOnClickListener {
+            val shareText = "${book.title} — ${book.author}\n" +
+                "${CartNotificationHelper.formatTnd(book.price)} TND\n\n${book.description}"
+            val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(Intent.EXTRA_SUBJECT, book.title)
+                putExtra(Intent.EXTRA_TEXT, shareText)
+            }
+            startActivity(Intent.createChooser(shareIntent, getString(R.string.cd_share_book)))
+        }
+
         binding.btnAddToCart.setOnClickListener {
             val uid = SessionManager(this).getCurrentUser().id
             if (uid.isBlank() || book.id.isBlank()) return@setOnClickListener
 
             lifecycleScope.launch {
                 BookAppRepository.addToCart(this@BookDetailActivity, uid, book)
-                AppFeedback.showSuccess(binding.root, "${book.title} added to cart")
+                CartNotificationHelper.notifyAddedToCart(this@BookDetailActivity, book)
+                Snackbar.make(
+                    binding.root,
+                    getString(R.string.msg_added_to_cart, book.title),
+                    Snackbar.LENGTH_SHORT
+                ).setAction(getString(R.string.btn_view_cart)) {
+                    startActivity(
+                        Intent(this@BookDetailActivity, MainActivity::class.java).apply {
+                            putExtra(MainActivity.EXTRA_SELECTED_TAB, R.id.nav_cart)
+                            flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+                        }
+                    )
+                    finish()
+                }.show()
             }
         }
 
@@ -90,7 +144,14 @@ class BookDetailActivity : BaseActivity() {
 
             lifecycleScope.launch {
                 BookAppRepository.addToCart(this@BookDetailActivity, uid, book)
-                AppFeedback.showInfo(binding.root, "${book.title} added to cart")
+                CartNotificationHelper.notifyAddedToCart(this@BookDetailActivity, book)
+                startActivity(
+                    Intent(this@BookDetailActivity, MainActivity::class.java).apply {
+                        putExtra(MainActivity.EXTRA_SELECTED_TAB, R.id.nav_cart)
+                        flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+                    }
+                )
+                finish()
             }
         }
     }

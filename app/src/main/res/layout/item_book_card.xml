@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.cardview.widget.CardView
+<com.google.android.material.card.MaterialCardView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -9,24 +9,30 @@
     android:layout_marginEnd="8dp"
     android:layout_marginTop="6dp"
     android:layout_marginBottom="6dp"
-    app:cardCornerRadius="12dp"
-    app:cardElevation="4dp"
-    app:cardBackgroundColor="#FFFFFF">
+    android:clickable="true"
+    android:focusable="true"
+    android:foreground="?attr/selectableItemBackground"
+    app:cardCornerRadius="14dp"
+    app:cardElevation="2dp"
+    app:cardBackgroundColor="@color/colorSurface"
+    app:strokeColor="@color/colorCardBorder"
+    app:strokeWidth="1dp">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:padding="10dp">
+        android:padding="12dp">
 
         <!-- Book Cover Image -->
-        <ImageView
+        <com.google.android.material.imageview.ShapeableImageView
             android:id="@+id/iv_book_cover"
-            android:layout_width="80dp"
-            android:layout_height="110dp"
+            android:layout_width="84dp"
+            android:layout_height="120dp"
+            android:background="@color/colorPrimaryLight"
             android:contentDescription="@string/cd_book_cover"
             android:scaleType="centerCrop"
-            android:src="@drawable/ic_book"
-            tools:src="@drawable/ic_book"
+            android:src="@drawable/ic_book_logo"
+            app:shapeAppearanceOverlay="@style/ShapeAppearance.BookCover"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintBottom_toBottomOf="parent" />
@@ -37,14 +43,27 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
+            android:layout_marginEnd="6dp"
             android:ellipsize="end"
-            android:maxLines="2"
+            android:maxLines="1"
             android:text="@string/placeholder_book_title"
-            android:textColor="#212121"
+            android:textColor="@color/colorTextPrimary"
             android:textSize="16sp"
             android:textStyle="bold"
             app:layout_constraintTop_toTopOf="@id/iv_book_cover"
             app:layout_constraintStart_toEndOf="@id/iv_book_cover"
+            app:layout_constraintEnd_toStartOf="@id/btn_favorite" />
+
+        <!-- Favorite Heart Button -->
+        <ImageButton
+            android:id="@+id/btn_favorite"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:background="@drawable/bg_circle_favorite"
+            android:contentDescription="@string/lbl_favorites"
+            android:src="@drawable/ic_heart"
+            app:tint="@color/colorFavorite"
+            app:layout_constraintTop_toTopOf="@id/iv_book_cover"
             app:layout_constraintEnd_toEndOf="parent" />
 
         <!-- Author Name -->
@@ -53,33 +72,48 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
-            android:layout_marginTop="4dp"
+            android:layout_marginTop="2dp"
             android:ellipsize="end"
             android:maxLines="1"
             android:text="@string/placeholder_author"
-            android:textColor="#757575"
+            android:textColor="@color/colorTextSecondary"
             android:textSize="13sp"
             app:layout_constraintTop_toBottomOf="@id/tv_title"
+            app:layout_constraintStart_toEndOf="@id/iv_book_cover"
+            app:layout_constraintEnd_toEndOf="parent" />
+
+        <!-- Short Description -->
+        <TextView
+            android:id="@+id/tv_description"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_marginTop="4dp"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:text="@string/placeholder_description"
+            android:textColor="@color/colorTextSecondary"
+            android:textSize="12sp"
+            app:layout_constraintTop_toBottomOf="@id/tv_author"
             app:layout_constraintStart_toEndOf="@id/iv_book_cover"
             app:layout_constraintEnd_toEndOf="parent" />
 
         <!-- Category Chip -->
         <com.google.android.material.chip.Chip
             android:id="@+id/chip_category"
-            style="@style/Widget.MaterialComponents.Chip.Entry"
+            style="@style/Widget.Material3.Chip.Assist"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="4dp"
             android:text="@string/placeholder_category"
             android:textSize="11sp"
-            app:chipMinHeight="28dp"
+            app:chipMinHeight="24dp"
             app:chipCornerRadius="6dp"
-            app:closeIconVisible="false"
-            app:layout_constraintTop_toBottomOf="@id/tv_author"
+            app:layout_constraintTop_toBottomOf="@id/tv_description"
             app:layout_constraintStart_toEndOf="@id/iv_book_cover" />
 
-        <!-- Price -->
+        <!-- Price in TND -->
         <TextView
             android:id="@+id/tv_price"
             android:layout_width="0dp"
@@ -92,26 +126,30 @@
             android:textStyle="bold"
             app:layout_constraintTop_toBottomOf="@id/chip_category"
             app:layout_constraintStart_toEndOf="@id/iv_book_cover"
-            app:layout_constraintEnd_toStartOf="@id/btn_add_to_cart" />
+            app:layout_constraintEnd_toStartOf="@id/btn_add_to_cart"
+            app:layout_constraintBottom_toBottomOf="@id/btn_add_to_cart"
+            tools:text="45.00 TND" />
 
         <!-- Add to Cart Button -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_add_to_cart"
-            style="@style/Widget.MaterialComponents.Button"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="0dp"
-            android:paddingStart="10dp"
-            android:paddingEnd="10dp"
+            android:layout_height="36dp"
+            android:layout_marginTop="6dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
             android:text="@string/lbl_add_to_cart"
-            android:textAllCaps="true"
+            android:textColor="@color/colorWhite"
             android:textSize="11sp"
+            android:textStyle="bold"
+            app:backgroundTint="@color/colorAccent"
             app:cornerRadius="8dp"
-            app:backgroundTint="@color/colorPrimary"
-            app:layout_constraintBottom_toBottomOf="@id/iv_book_cover"
+            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="@id/tv_price" />
+            app:layout_constraintTop_toBottomOf="@id/chip_category" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
-</androidx.cardview.widget.CardView>
+</com.google.android.material.card.MaterialCardView>

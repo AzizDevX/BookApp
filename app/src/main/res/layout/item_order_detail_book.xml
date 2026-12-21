@@ -12,16 +12,16 @@
     android:gravity="center_vertical">
 
     <!-- Book cover thumbnail -->
-    <ImageView
+    <com.google.android.material.imageview.ShapeableImageView
         android:id="@+id/iv_book_cover_detail"
-        android:layout_width="60dp"
-        android:layout_height="85dp"
+        android:layout_width="64dp"
+        android:layout_height="92dp"
         android:scaleType="centerCrop"
         android:contentDescription="@string/lbl_order_items"
-        android:background="#E8EAF6"
+        android:background="@color/colorPrimaryLight"
         android:layout_marginEnd="12dp"
-        app:shapeAppearanceOverlay="@style/ShapeAppearance.RoundedSmall"
-        tools:src="@drawable/ic_book" />
+        app:shapeAppearanceOverlay="@style/ShapeAppearance.BookCover"
+        tools:src="@drawable/ic_book_logo" />
 
     <!-- Book info: title, author, quantity -->
     <LinearLayout

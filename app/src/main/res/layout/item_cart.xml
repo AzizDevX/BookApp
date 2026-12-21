@@ -18,13 +18,15 @@
         android:padding="8dp">
 
         <!-- Book Cover Image -->
-        <ImageView
+        <com.google.android.material.imageview.ShapeableImageView
             android:id="@+id/iv_book_cover"
-            android:layout_width="70dp"
-            android:layout_height="100dp"
+            android:layout_width="74dp"
+            android:layout_height="104dp"
+            android:background="@color/colorPrimaryLight"
             android:contentDescription="@string/lbl_cart"
             android:scaleType="centerCrop"
-            android:src="@drawable/ic_book"
+            android:src="@drawable/ic_book_logo"
+            app:shapeAppearanceOverlay="@style/ShapeAppearance.BookCover"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />

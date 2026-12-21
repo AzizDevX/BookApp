@@ -13,11 +13,17 @@
         tools:layout="@layout/fragment_home">
         <action
             android:id="@+id/action_home_to_bookDetail"
-            app:destination="@id/bookDetailActivity" />
+            app:destination="@id/nav_book_detail" />
         <action
             android:id="@+id/action_home_to_notifications"
             app:destination="@id/notificationsActivity" />
     </fragment>
+
+    <fragment
+        android:id="@+id/nav_book_detail"
+        android:name="com.example.book.ui.home.BookDetailFragment"
+        android:label="@string/lbl_book_details"
+        tools:layout="@layout/activity_book_detail" />
 
     <fragment
         android:id="@+id/nav_discover"

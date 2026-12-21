@@ -12,6 +12,8 @@ val localProps = Properties().apply {
     }
 }
 val resendApiKey: String = localProps.getProperty("RESEND_API_KEY", "")
+val whatsappToken: String = localProps.getProperty("WHATSAPP_TOKEN", "")
+val whatsappPhoneId: String = localProps.getProperty("WHATSAPP_PHONE_ID", "")
 
 android {
     namespace = "com.example.book"
@@ -28,6 +30,8 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "RESEND_API_KEY", "\"$resendApiKey\"")
+        buildConfigField("String", "WHATSAPP_TOKEN", "\"$whatsappToken\"")
+        buildConfigField("String", "WHATSAPP_PHONE_ID", "\"$whatsappPhoneId\"")
     }
 
     buildTypes {

@@ -1,5 +1,6 @@
 package com.example.book
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.navigation.NavController
 import androidx.navigation.NavOptions
@@ -61,6 +62,15 @@ class MainActivity : BaseActivity() {
         val initialTab = intent.getIntExtra(EXTRA_SELECTED_TAB, 0)
         if (initialTab != 0 && savedInstanceState == null) {
             binding.bottomNavigation.selectedItemId = initialTab
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        val targetTab = intent.getIntExtra(EXTRA_SELECTED_TAB, 0)
+        if (targetTab != 0) {
+            switchTab(targetTab)
         }
     }
 

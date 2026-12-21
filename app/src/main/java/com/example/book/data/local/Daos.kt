@@ -1,12 +1,18 @@
 package com.example.book.data.local
 
 import androidx.room.Dao
+import androidx.room.Embedded
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
+
+data class CartItemWithBook(
+    @Embedded val book: BookEntity,
+    val quantity: Int
+)
 
 @Dao
 interface UserDao {
@@ -86,6 +92,9 @@ interface BookDao {
     @Query("SELECT * FROM books")
     fun observeAllBooks(): Flow<List<BookEntity>>
 
+    @Query("SELECT COUNT(*) FROM books")
+    suspend fun countBooks(): Int
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertBook(book: BookEntity)
 
@@ -113,21 +122,46 @@ interface FavoriteDao {
 
     @Query("DELETE FROM favorites WHERE userId = :userId AND bookId = :bookId")
     suspend fun removeFavorite(userId: String, bookId: String)
+
+    @Query("SELECT EXISTS(SELECT 1 FROM favorites WHERE userId = :userId AND bookId = :bookId)")
+    suspend fun isFavorite(userId: String, bookId: String): Boolean
 }
 
 @Dao
 interface CartDao {
+    @Query(
+        """
+        SELECT b.*, c.quantity FROM books b
+        INNER JOIN cart_items c ON b.id = c.bookId
+        WHERE c.userId = :userId
+        ORDER BY c.addedAt DESC
+        """
+    )
+    fun observeCartItems(userId: String): Flow<List<CartItemWithBook>>
+
+    @Query("SELECT * FROM cart_items WHERE userId = :userId AND bookId = :bookId LIMIT 1")
+    suspend fun getCartItem(userId: String, bookId: String): CartItemEntity?
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertCartItem(item: CartItemEntity)
 
     @Query("DELETE FROM cart_items WHERE userId = :userId AND bookId = :bookId")
     suspend fun removeCartItem(userId: String, bookId: String)
+
+    @Query("DELETE FROM cart_items WHERE userId = :userId")
+    suspend fun clearCart(userId: String)
 }
 
 @Dao
 interface OrderDao {
     @Query("SELECT * FROM orders WHERE userId = :userId ORDER BY createdAt DESC")
     fun observeOrders(userId: String): Flow<List<OrderEntity>>
+
+    @Query("SELECT * FROM orders WHERE id = :orderId LIMIT 1")
+    suspend fun getOrderById(orderId: String): OrderEntity?
+
+    @Query("SELECT COUNT(*) FROM orders WHERE userId = :userId")
+    suspend fun countOrdersForUser(userId: String): Int
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertOrder(order: OrderEntity)

@@ -8,6 +8,17 @@
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
     <uses-permission android:name="android.permission.USE_FINGERPRINT" />
     <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+
+    <queries>
+        <package android:name="com.whatsapp" />
+        <package android:name="com.whatsapp.w4b" />
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="https" />
+        </intent>
+    </queries>
 
     <application
         android:name=".BookApplication"
@@ -89,6 +100,18 @@
 
         <activity
             android:name=".ui.home.BookDetailActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.orders.OrderDetailActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.cart.CheckoutActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.profile.MapPickerActivity"
             android:exported="false" />
 
     </application>

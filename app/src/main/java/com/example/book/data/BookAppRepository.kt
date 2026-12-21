@@ -6,14 +6,19 @@ import com.example.book.data.local.AppDatabase
 import com.example.book.data.local.BookEntity
 import com.example.book.data.local.CartItemEntity
 import com.example.book.data.local.FavoriteEntity
+import com.example.book.data.local.OrderEntity
 import com.example.book.data.local.UserEntity
 import com.example.book.model.Address
 import com.example.book.model.Book
+import com.example.book.model.CartItem
 import com.example.book.model.Order
+import com.example.book.model.OrderStatus
 import com.example.book.model.User
 import com.example.book.util.CloudinaryHelper
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
 import java.security.MessageDigest
 import java.util.UUID
 
@@ -171,11 +176,54 @@ object BookAppRepository {
         return Result.success(Unit)
     }
 
+    // ==================== Books Catalog (Static Seed -> Admin API Ready) ====================
+
+    suspend fun ensureCatalogSeeded(context: Context) = withContext(Dispatchers.IO) {
+        val dao = db(context).bookDao()
+        if (dao.countBooks() == 0) {
+            dao.upsertBooks(BookCatalogSource.INITIAL_BOOKS.map { BookEntity.fromModel(it) })
+        }
+    }
+
+    /**
+     * Call this when the Admin Dashboard API returns live books to replace/update the Room cache.
+     */
+    suspend fun syncCatalogFromAdmin(context: Context, books: List<Book>) {
+        if (books.isNotEmpty()) {
+            db(context).bookDao().upsertBooks(books.map { BookEntity.fromModel(it) })
+        }
+    }
+
+    fun observeBooks(context: Context): Flow<List<Book>> {
+        return db(context).bookDao().observeAllBooks()
+            .map { list -> list.map { it.toModel() } }
+    }
+
+    suspend fun getBookById(context: Context, bookId: String): Book? {
+        return db(context).bookDao().getBookById(bookId)?.toModel()
+    }
+
     // ==================== Favorites & Cart ====================
 
     fun observeFavorites(context: Context, userId: String): Flow<List<Book>> {
         return db(context).favoriteDao().observeFavoriteBooks(userId)
             .map { list -> list.map { it.toModel() } }
+    }
+
+    suspend fun isFavorite(context: Context, userId: String, bookId: String): Boolean {
+        return db(context).favoriteDao().isFavorite(userId, bookId)
+    }
+
+    suspend fun toggleFavorite(context: Context, userId: String, book: Book): Boolean {
+        val favDao = db(context).favoriteDao()
+        return if (favDao.isFavorite(userId, book.id)) {
+            favDao.removeFavorite(userId, book.id)
+            false
+        } else {
+            db(context).bookDao().upsertBook(BookEntity.fromModel(book))
+            favDao.addFavorite(FavoriteEntity(userId = userId, bookId = book.id))
+            true
+        }
     }
 
     suspend fun addFavorite(context: Context, userId: String, book: Book) {
@@ -187,9 +235,30 @@ object BookAppRepository {
         db(context).favoriteDao().removeFavorite(userId, bookId)
     }
 
+    fun observeCart(context: Context, userId: String): Flow<List<CartItem>> {
+        return db(context).cartDao().observeCartItems(userId)
+            .map { rows -> rows.map { CartItem(book = it.book.toModel(), quantity = it.quantity) } }
+    }
+
     suspend fun addToCart(context: Context, userId: String, book: Book) {
         db(context).bookDao().upsertBook(BookEntity.fromModel(book))
-        db(context).cartDao().upsertCartItem(CartItemEntity(userId = userId, bookId = book.id, quantity = 1))
+        val cartDao = db(context).cartDao()
+        val existing = cartDao.getCartItem(userId, book.id)
+        val newQty = (existing?.quantity ?: 0) + 1
+        cartDao.upsertCartItem(CartItemEntity(userId = userId, bookId = book.id, quantity = newQty))
+    }
+
+    suspend fun updateCartQuantity(context: Context, userId: String, bookId: String, quantity: Int) {
+        val cartDao = db(context).cartDao()
+        if (quantity <= 0) {
+            cartDao.removeCartItem(userId, bookId)
+        } else {
+            cartDao.upsertCartItem(CartItemEntity(userId = userId, bookId = bookId, quantity = quantity))
+        }
+    }
+
+    suspend fun removeFromCart(context: Context, userId: String, bookId: String) {
+        db(context).cartDao().removeCartItem(userId, bookId)
     }
 
     // ==================== Tunisia Shipping Addresses ====================
@@ -230,5 +299,70 @@ object BookAppRepository {
     fun observeOrders(context: Context, userId: String): Flow<List<Order>> {
         return db(context).orderDao().observeOrders(userId)
             .map { list -> list.map { it.toModel() } }
+    }
+
+    suspend fun seedSampleOrdersIfEmpty(
+        context: Context,
+        userId: String,
+        recipientName: String,
+        recipientPhone: String
+    ) = withContext(Dispatchers.IO) {
+        val dao = db(context).orderDao()
+        if (dao.countOrdersForUser(userId) == 0) {
+            BookCatalogSource.createSampleOrders(userId, recipientName, recipientPhone)
+                .forEach { dao.insertOrder(it) }
+        }
+    }
+
+    suspend fun getOrderById(context: Context, orderId: String): Order? = withContext(Dispatchers.IO) {
+        db(context).orderDao().getOrderById(orderId)?.toModel()
+    }
+
+    suspend fun cancelOrder(
+        context: Context,
+        userId: String,
+        orderId: String
+    ): Result<Unit> = withContext(Dispatchers.IO) {
+        val dao = db(context).orderDao()
+        val entity = dao.getOrderById(orderId)
+            ?: return@withContext Result.failure(IllegalStateException("ORDER_NOT_FOUND"))
+        if (entity.userId != userId) {
+            return@withContext Result.failure(IllegalStateException("UNAUTHORIZED"))
+        }
+        val status = runCatching { OrderStatus.valueOf(entity.status) }.getOrDefault(OrderStatus.PENDING)
+        if (status == OrderStatus.DELIVERED || status == OrderStatus.CANCELLED) {
+            return@withContext Result.failure(IllegalStateException("CANNOT_CANCEL"))
+        }
+        dao.insertOrder(entity.copy(status = OrderStatus.CANCELLED.name))
+        Result.success(Unit)
+    }
+
+    suspend fun placeOrderFromCart(
+        context: Context,
+        userId: String,
+        recipientName: String,
+        recipientPhone: String,
+        deliveryAddress: String,
+        totalAmount: Double,
+        deliveryFee: Double = 7.0
+    ): Result<Order> = runCatching {
+        val id = "ord_${UUID.randomUUID()}"
+        val orderNumber = "#BK-${(1000..9999).random()}"
+        val entity = OrderEntity(
+            id = id,
+            orderNumber = orderNumber,
+            userId = userId,
+            totalAmount = totalAmount,
+            deliveryFee = deliveryFee,
+            status = OrderStatus.PENDING.name,
+            deliveryAddress = deliveryAddress,
+            recipientName = recipientName,
+            recipientPhone = recipientPhone,
+            paymentMethod = "CASH_ON_DELIVERY",
+            createdAt = System.currentTimeMillis()
+        )
+        db(context).orderDao().insertOrder(entity)
+        db(context).cartDao().clearCart(userId)
+        entity.toModel()
     }
 }

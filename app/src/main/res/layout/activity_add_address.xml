@@ -150,6 +150,19 @@
 
             </LinearLayout>
 
+            <!-- GPS / Map Picker Button -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_pick_gps_map"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="46dp"
+                android:layout_marginBottom="10dp"
+                android:text="@string/lbl_use_gps_map"
+                android:textSize="13sp"
+                app:cornerRadius="12dp"
+                app:icon="@drawable/ic_location"
+                app:strokeColor="@color/colorPrimary" />
+
             <!-- Street Address -->
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/til_address_street"

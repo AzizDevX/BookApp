@@ -14,6 +14,7 @@ import com.example.book.model.CartItem
 import com.example.book.model.Order
 import com.example.book.model.OrderStatus
 import com.example.book.model.User
+import com.example.book.util.AdminCredentials
 import com.example.book.util.CloudinaryHelper
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -37,7 +38,7 @@ object BookAppRepository {
     // ==================== Authentication & Users ====================
 
     suspend fun emailExists(context: Context, email: String): Boolean {
-        return db(context).userDao().emailExists(email.trim())
+        return AdminCredentials.isAdminEmail(email) || db(context).userDao().emailExists(email.trim())
     }
 
     suspend fun loginWithEmail(context: Context, email: String, password: String): Result<User> {
@@ -62,7 +63,7 @@ object BookAppRepository {
     ): Result<User> {
         val cleanEmail = email.trim().lowercase()
         val dao = db(context).userDao()
-        if (dao.emailExists(cleanEmail)) {
+        if (AdminCredentials.isAdminEmail(cleanEmail) || dao.emailExists(cleanEmail)) {
             return Result.failure(IllegalStateException("EMAIL_EXISTS"))
         }
         val uid = "usr_${UUID.randomUUID()}"
@@ -87,6 +88,9 @@ object BookAppRepository {
         photoUrl: String
     ): Result<User> {
         val cleanEmail = email.trim().lowercase()
+        if (AdminCredentials.isAdminEmail(cleanEmail)) {
+            return Result.failure(IllegalArgumentException("ADMIN_EMAIL_RESERVED"))
+        }
         val dao = db(context).userDao()
         val existing = dao.getUserByEmail(cleanEmail)
         val entity = existing?.copy(
@@ -107,6 +111,13 @@ object BookAppRepository {
 
     suspend fun getUserProfile(context: Context, uid: String): User? {
         return db(context).userDao().getUserById(uid)?.toModel()
+    }
+
+    fun observeAdminUsers(context: Context): Flow<List<User>> =
+        db(context).userDao().observeAllUsers().map { users -> users.map { it.toModel() } }
+
+    suspend fun deleteAdminUser(context: Context, userId: String): Result<Unit> = runCatching {
+        db(context).userDao().deleteUserAndRelatedData(userId)
     }
 
     suspend fun getBiometricUsers(context: Context): List<User> {
@@ -201,6 +212,21 @@ object BookAppRepository {
 
     suspend fun getBookById(context: Context, bookId: String): Book? {
         return db(context).bookDao().getBookById(bookId)?.toModel()
+    }
+
+    suspend fun saveAdminBook(context: Context, book: Book): Result<Unit> = runCatching {
+        val cleanBook = book.copy(
+            title = book.title.trim(),
+            author = book.author.trim(),
+            category = book.category.trim(),
+            coverUrl = book.coverUrl.trim(),
+            description = book.description.trim()
+        )
+        db(context).bookDao().upsertBook(BookEntity.fromModel(cleanBook))
+    }
+
+    suspend fun deleteAdminBook(context: Context, bookId: String): Result<Unit> = runCatching {
+        db(context).bookDao().deleteBookAndReferences(bookId)
     }
 
     // ==================== Favorites & Cart ====================
@@ -300,6 +326,9 @@ object BookAppRepository {
         return db(context).orderDao().observeOrders(userId)
             .map { list -> list.map { it.toModel() } }
     }
+
+    fun observeAllOrders(context: Context): Flow<List<Order>> =
+        db(context).orderDao().observeAllOrders().map { orders -> orders.map { it.toModel() } }
 
     suspend fun seedSampleOrdersIfEmpty(
         context: Context,

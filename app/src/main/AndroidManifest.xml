@@ -71,6 +71,11 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
+        <activity
+            android:name=".ui.admin.AdminDashboardActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
         <!-- Profile & Settings -->
         <activity
             android:name=".ui.profile.EditProfileActivity"

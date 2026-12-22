@@ -33,6 +33,33 @@ interface UserDao {
 
     @Query("SELECT * FROM users WHERE isBiometricEnabled = 1")
     suspend fun getBiometricEnabledUsers(): List<UserEntity>
+
+    @Query("SELECT * FROM users ORDER BY createdAt DESC")
+    fun observeAllUsers(): Flow<List<UserEntity>>
+
+    @Query("DELETE FROM addresses WHERE userId = :userId")
+    suspend fun deleteAddressesForUser(userId: String)
+
+    @Query("DELETE FROM favorites WHERE userId = :userId")
+    suspend fun deleteFavoritesForUser(userId: String)
+
+    @Query("DELETE FROM cart_items WHERE userId = :userId")
+    suspend fun deleteCartItemsForUser(userId: String)
+
+    @Query("DELETE FROM orders WHERE userId = :userId")
+    suspend fun deleteOrdersForUser(userId: String)
+
+    @Query("DELETE FROM users WHERE id = :userId")
+    suspend fun deleteUser(userId: String)
+
+    @Transaction
+    suspend fun deleteUserAndRelatedData(userId: String) {
+        deleteAddressesForUser(userId)
+        deleteFavoritesForUser(userId)
+        deleteCartItemsForUser(userId)
+        deleteOrdersForUser(userId)
+        deleteUser(userId)
+    }
 }
 
 @Dao
@@ -103,6 +130,22 @@ interface BookDao {
 
     @Query("SELECT * FROM books WHERE id = :bookId LIMIT 1")
     suspend fun getBookById(bookId: String): BookEntity?
+
+    @Query("DELETE FROM favorites WHERE bookId = :bookId")
+    suspend fun deleteFavoritesForBook(bookId: String)
+
+    @Query("DELETE FROM cart_items WHERE bookId = :bookId")
+    suspend fun deleteCartItemsForBook(bookId: String)
+
+    @Query("DELETE FROM books WHERE id = :bookId")
+    suspend fun deleteBook(bookId: String)
+
+    @Transaction
+    suspend fun deleteBookAndReferences(bookId: String) {
+        deleteFavoritesForBook(bookId)
+        deleteCartItemsForBook(bookId)
+        deleteBook(bookId)
+    }
 }
 
 @Dao
@@ -154,6 +197,9 @@ interface CartDao {
 
 @Dao
 interface OrderDao {
+    @Query("SELECT * FROM orders ORDER BY createdAt DESC")
+    fun observeAllOrders(): Flow<List<OrderEntity>>
+
     @Query("SELECT * FROM orders WHERE userId = :userId ORDER BY createdAt DESC")
     fun observeOrders(userId: String): Flow<List<OrderEntity>>
 

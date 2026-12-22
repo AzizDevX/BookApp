@@ -15,6 +15,7 @@ class SessionManager(context: Context) {
     fun saveUserSession(user: User, enableBiometric: Boolean = user.isBiometricEnabled) {
         prefs.edit().apply {
             putBoolean(KEY_IS_LOGGED_IN, true)
+            putBoolean(KEY_IS_ADMIN, false)
             putString(KEY_USER_ID, user.id)
             putString(KEY_FULL_NAME, user.fullName)
             putString(KEY_EMAIL, user.email)
@@ -30,6 +31,27 @@ class SessionManager(context: Context) {
                 putString(KEY_BIO_LINKED_USER_ID, user.id)
                 putString(KEY_BIO_LINKED_EMAIL, user.email)
             }
+            apply()
+        }
+    }
+
+    fun saveAdminSession() {
+        prefs.edit().apply {
+            putBoolean(KEY_IS_LOGGED_IN, true)
+            putBoolean(KEY_IS_ADMIN, true)
+            putString(KEY_USER_ID, "")
+            putString(KEY_FULL_NAME, "BookApp Admin")
+            putString(KEY_EMAIL, AdminCredentials.EMAIL)
+            putString(KEY_PHONE, "")
+            putString(KEY_PROFILE_IMAGE, "")
+            putString(KEY_PROFILE_PUBLIC_ID, "")
+            putString(KEY_PROFILE_DELETE_TOKEN, "")
+            putString(KEY_GENDER, "")
+            putString(KEY_DOB, "")
+            putBoolean(KEY_GOOGLE_LINKED, false)
+            putBoolean(KEY_BIOMETRIC_ENABLED, false)
+            remove(KEY_BIO_LINKED_USER_ID)
+            remove(KEY_BIO_LINKED_EMAIL)
             apply()
         }
     }
@@ -70,6 +92,8 @@ class SessionManager(context: Context) {
 
     fun isLoggedIn(): Boolean = prefs.getBoolean(KEY_IS_LOGGED_IN, false)
 
+    fun isAdminSession(): Boolean = prefs.getBoolean(KEY_IS_ADMIN, false)
+
     fun canUseBiometricLogin(): Boolean {
         val linkedId = prefs.getString(KEY_BIO_LINKED_USER_ID, null)
         return !linkedId.isNullOrBlank() && prefs.getBoolean(KEY_BIOMETRIC_ENABLED, false)
@@ -88,12 +112,16 @@ class SessionManager(context: Context) {
     }
 
     fun logout() {
-        prefs.edit().putBoolean(KEY_IS_LOGGED_IN, false).apply()
+        prefs.edit()
+            .putBoolean(KEY_IS_LOGGED_IN, false)
+            .putBoolean(KEY_IS_ADMIN, false)
+            .apply()
     }
 
     companion object {
         private const val PREFS_NAME = "bookapp_session"
         private const val KEY_IS_LOGGED_IN = "is_logged_in"
+        private const val KEY_IS_ADMIN = "is_admin"
         private const val KEY_USER_ID = "user_id"
         private const val KEY_FULL_NAME = "full_name"
         private const val KEY_EMAIL = "email"

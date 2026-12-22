@@ -7,6 +7,7 @@ import android.os.Handler
 import android.os.Looper
 import androidx.lifecycle.lifecycleScope
 import com.example.book.MainActivity
+import com.example.book.ui.admin.AdminDashboardActivity
 import com.example.book.data.local.AppDatabase
 import com.example.book.databinding.ActivitySplashBinding
 import com.example.book.ui.base.BaseActivity
@@ -23,10 +24,10 @@ class SplashActivity : BaseActivity() {
     private val handler = Handler(Looper.getMainLooper())
     private val navigateRunnable = Runnable {
         val sessionManager = SessionManager(this)
-        val destination = if (sessionManager.isLoggedIn()) {
-            MainActivity::class.java
-        } else {
-            LoginActivity::class.java
+        val destination = when {
+            sessionManager.isAdminSession() -> AdminDashboardActivity::class.java
+            sessionManager.isLoggedIn() -> MainActivity::class.java
+            else -> LoginActivity::class.java
         }
         startActivity(Intent(this, destination))
         finish()

@@ -7,8 +7,16 @@ Modern bilingual (**English & French**) Android Book Store platform built with *
   - **Authentication**: Email/Password login, Register with **6-digit email verification code** & **60s anti-spam cooldowns**, Google Sign-In, and optional **Face ID / Biometric** login linked securely inside Settings.
   - **Profile & Settings**: Bilingual (`EN` / `FR`), Cloudinary profile photo upload/auto-cleanup/clear, Favorites list, and **Tunisia Shipping Addresses** (all 24 governorates, multiple addresses, atomic default switching).
   - **Storefront, Cart & Orders**: Home, Discover, Book Details, Cart (*Panier*), **Cash on Delivery** checkout, and Order History tracking (`Pending` → `Processing` → `Shipped` → `Delivered`).
-- **Admin Dashboard**: Book management, order management, and live status updates.
+- **Admin Dashboard**: Local book and user management dashboard with catalog metrics.
 - **Middleware / Backend**: API layer for syncing books, users, and order statuses.
+
+---
+
+## 🔐 Admin Dashboard (Local Demo)
+
+Sign in from the regular login screen with **admin@bookapp.com** and **Admin123!** to open the admin dashboard. It supports adding, editing, and removing books, viewing registered users, and removing a user with their local orders, addresses, favorites, and cart items. Book covers are suggested from Open Library using the title and author; admins can replace a suggestion with an image from the device gallery.
+
+This is a local demo login backed by the app and Room database; it is not secure production authorization. Replace it with server-side authentication and role checks before deploying the dashboard.
 
 ---
 

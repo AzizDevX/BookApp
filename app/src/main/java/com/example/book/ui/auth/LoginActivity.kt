@@ -16,7 +16,9 @@ import com.example.book.R
 import com.example.book.data.BookAppRepository
 import com.example.book.databinding.ActivityLoginBinding
 import com.example.book.model.User
+import com.example.book.ui.admin.AdminDashboardActivity
 import com.example.book.ui.base.BaseActivity
+import com.example.book.util.AdminCredentials
 import com.example.book.util.AppFeedback
 import com.example.book.util.SessionManager
 import com.google.android.gms.auth.api.signin.GoogleSignIn
@@ -121,6 +123,17 @@ class LoginActivity : BaseActivity() {
 
         if (!valid) return
 
+        if (AdminCredentials.isAdminEmail(email)) {
+            if (AdminCredentials.matches(email, password)) {
+                sessionManager.saveAdminSession()
+                navigateToAdmin()
+            } else {
+                binding.tilPassword.error = getString(R.string.err_invalid_credentials)
+                AppFeedback.showError(binding.root, getString(R.string.err_invalid_credentials))
+            }
+            return
+        }
+
         setLoading(true)
         lifecycleScope.launch {
             val result = BookAppRepository.loginWithEmail(this@LoginActivity, email, password)
@@ -218,4 +231,13 @@ class LoginActivity : BaseActivity() {
         startActivity(intent)
         finish()
     }
+
+    private fun navigateToAdmin() {
+        val intent = Intent(this, AdminDashboardActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+        }
+        startActivity(intent)
+        finish()
+    }
+
 }

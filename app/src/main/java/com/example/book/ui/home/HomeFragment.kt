@@ -236,7 +236,22 @@ class HomeFragment : Fragment() {
         if (uid.isBlank()) return
 
         viewLifecycleOwner.lifecycleScope.launch {
-            BookAppRepository.addToCart(requireContext(), uid, book)
+            val result = BookAppRepository.addToCart(requireContext(), uid, book)
+            if (result.isFailure) {
+                if (_binding != null) {
+                    val error = result.exceptionOrNull()
+                    Snackbar.make(
+                        binding.root,
+                        if (error?.message == "INSUFFICIENT_STOCK") {
+                            getString(R.string.err_insufficient_stock)
+                        } else {
+                            error?.localizedMessage ?: getString(R.string.admin_action_failed)
+                        },
+                        Snackbar.LENGTH_LONG
+                    ).show()
+                }
+                return@launch
+            }
             CartNotificationHelper.notifyAddedToCart(requireContext(), book)
             if (_binding != null) {
                 Snackbar.make(

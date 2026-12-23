@@ -119,6 +119,9 @@ interface BookDao {
     @Query("SELECT * FROM books")
     fun observeAllBooks(): Flow<List<BookEntity>>
 
+    @Query("SELECT * FROM books")
+    suspend fun getAllBooksOnce(): List<BookEntity>
+
     @Query("SELECT COUNT(*) FROM books")
     suspend fun countBooks(): Int
 
@@ -130,6 +133,25 @@ interface BookDao {
 
     @Query("SELECT * FROM books WHERE id = :bookId LIMIT 1")
     suspend fun getBookById(bookId: String): BookEntity?
+
+    @Query(
+        """
+        UPDATE books
+        SET stockQuantity = stockQuantity - :quantity,
+            inStock = CASE WHEN stockQuantity - :quantity > 0 THEN 1 ELSE 0 END
+        WHERE id = :bookId AND stockQuantity >= :quantity
+        """
+    )
+    suspend fun decrementStockIfAvailable(bookId: String, quantity: Int): Int
+
+    @Query(
+        """
+        UPDATE books
+        SET stockQuantity = stockQuantity + :quantity, inStock = 1
+        WHERE id = :bookId
+        """
+    )
+    suspend fun restoreStock(bookId: String, quantity: Int): Int
 
     @Query("DELETE FROM favorites WHERE bookId = :bookId")
     suspend fun deleteFavoritesForBook(bookId: String)
@@ -200,6 +222,9 @@ interface OrderDao {
     @Query("SELECT * FROM orders ORDER BY createdAt DESC")
     fun observeAllOrders(): Flow<List<OrderEntity>>
 
+    @Query("SELECT * FROM orders ORDER BY createdAt DESC")
+    suspend fun getAllOrdersOnce(): List<OrderEntity>
+
     @Query("SELECT * FROM orders WHERE userId = :userId ORDER BY createdAt DESC")
     fun observeOrders(userId: String): Flow<List<OrderEntity>>
 
@@ -211,4 +236,40 @@ interface OrderDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertOrder(order: OrderEntity)
+
+    @Update
+    suspend fun updateOrder(order: OrderEntity)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertOrderItems(items: List<OrderItemEntity>)
+
+    @Query("SELECT * FROM order_items WHERE orderId = :orderId")
+    suspend fun getOrderItems(orderId: String): List<OrderItemEntity>
+
+    @Query("SELECT * FROM order_items")
+    suspend fun getAllOrderItems(): List<OrderItemEntity>
+}
+
+@Dao
+interface SalesReportDao {
+    @Query("SELECT * FROM sales_report_history ORDER BY createdAt DESC")
+    fun observeReports(): Flow<List<SalesReportEntity>>
+
+    @Query("SELECT * FROM sales_report_rows WHERE reportId = :reportId ORDER BY sales DESC")
+    suspend fun getReportRows(reportId: String): List<SalesReportRowEntity>
+
+    @Query("SELECT * FROM sales_report_history WHERE id = :reportId LIMIT 1")
+    suspend fun getReport(reportId: String): SalesReportEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertReport(report: SalesReportEntity)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertRows(rows: List<SalesReportRowEntity>)
+
+    @Transaction
+    suspend fun saveReport(report: SalesReportEntity, rows: List<SalesReportRowEntity>) {
+        insertReport(report)
+        insertRows(rows)
+    }
 }

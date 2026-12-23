@@ -65,6 +65,7 @@ class CartAdapter(
         holder.binding.btnQuantityMinus.setOnClickListener {
             onQuantityChange(item, item.quantity - 1)
         }
+        holder.binding.btnQuantityPlus.isEnabled = item.quantity < book.stockQuantity
         holder.binding.btnQuantityPlus.setOnClickListener {
             onQuantityChange(item, item.quantity + 1)
         }

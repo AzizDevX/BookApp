@@ -12,10 +12,9 @@ import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.example.book.R
 import com.example.book.data.BookAppRepository
-import com.example.book.data.BookCatalogSource
 import com.example.book.databinding.ActivityOrderDetailBinding
 import com.example.book.databinding.ItemOrderDetailBookBinding
-import com.example.book.model.Book
+import com.example.book.model.CartItem
 import com.example.book.model.Order
 import com.example.book.model.OrderStatus
 import com.example.book.ui.base.BaseActivity
@@ -144,10 +143,14 @@ class OrderDetailActivity : BaseActivity() {
             }
         }
 
-        // Static sample items fallback until order_items table/API is connected
-        val displayBooks = BookCatalogSource.INITIAL_BOOKS.take(2)
-        binding.tvItemsCount.text = "${displayBooks.size} ${getString(R.string.lbl_items)}"
-        binding.rvOrderDetailItems.adapter = OrderBooksAdapter(displayBooks)
+        if (order.items.isEmpty()) {
+            binding.tvItemsCount.text = getString(R.string.order_items_unavailable)
+            binding.rvOrderDetailItems.visibility = View.GONE
+        } else {
+            binding.tvItemsCount.text = "${order.items.sumOf { it.quantity }} ${getString(R.string.lbl_items)}"
+            binding.rvOrderDetailItems.visibility = View.VISIBLE
+            binding.rvOrderDetailItems.adapter = OrderBooksAdapter(order.items)
+        }
 
         val canCancel = order.status != OrderStatus.DELIVERED && order.status != OrderStatus.CANCELLED
         binding.btnCancelOrder.visibility = if (canCancel) View.VISIBLE else View.GONE
@@ -178,7 +181,7 @@ class OrderDetailActivity : BaseActivity() {
     }
 
     private class OrderBooksAdapter(
-        private val books: List<Book>
+        private val items: List<CartItem>
     ) : RecyclerView.Adapter<OrderBooksAdapter.ViewHolder>() {
 
         inner class ViewHolder(val binding: ItemOrderDetailBookBinding) :
@@ -194,7 +197,8 @@ class OrderDetailActivity : BaseActivity() {
         }
 
         override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-            val book = books[position]
+            val item = items[position]
+            val book = item.book
             val ctx = holder.itemView.context
             holder.binding.tvBookTitleDetail.text = book.title
             holder.binding.tvBookAuthorDetail.text = book.author
@@ -202,7 +206,11 @@ class OrderDetailActivity : BaseActivity() {
                 R.string.lbl_currency_format,
                 CartNotificationHelper.formatTnd(book.price)
             )
-            holder.binding.tvBookQuantity.text = "x1"
+            holder.binding.tvBookQuantity.text = "x${item.quantity}"
+            holder.binding.tvBookItemTotal.text = ctx.getString(
+                R.string.lbl_currency_format,
+                CartNotificationHelper.formatTnd(item.totalPrice)
+            )
 
             if (book.coverUrl.isNotBlank()) {
                 Glide.with(ctx)
@@ -216,7 +224,7 @@ class OrderDetailActivity : BaseActivity() {
             }
         }
 
-        override fun getItemCount(): Int = books.size
+        override fun getItemCount(): Int = items.size
     }
 
     companion object {

@@ -23,7 +23,7 @@ object BookCatalogSource {
             pages = 464,
             language = "EN",
             rating = 4.9f,
-            inStock = true
+            stockQuantity = 0
         ),
         Book(
             id = "bk_002",
@@ -36,7 +36,7 @@ object BookCatalogSource {
             pages = 208,
             language = "EN",
             rating = 4.8f,
-            inStock = true
+            stockQuantity = 0
         ),
         Book(
             id = "bk_003",
@@ -49,7 +49,7 @@ object BookCatalogSource {
             pages = 443,
             language = "EN",
             rating = 4.8f,
-            inStock = true
+            stockQuantity = 0
         ),
         Book(
             id = "bk_004",
@@ -62,7 +62,7 @@ object BookCatalogSource {
             pages = 96,
             language = "FR",
             rating = 4.9f,
-            inStock = true
+            stockQuantity = 0
         ),
         Book(
             id = "bk_005",
@@ -75,7 +75,7 @@ object BookCatalogSource {
             pages = 320,
             language = "EN",
             rating = 4.9f,
-            inStock = true
+            stockQuantity = 0
         ),
         Book(
             id = "bk_006",
@@ -88,7 +88,7 @@ object BookCatalogSource {
             pages = 380,
             language = "FR",
             rating = 4.7f,
-            inStock = true
+            stockQuantity = 0
         ),
         Book(
             id = "bk_007",
@@ -101,7 +101,7 @@ object BookCatalogSource {
             pages = 688,
             language = "EN",
             rating = 4.8f,
-            inStock = true
+            stockQuantity = 0
         ),
         Book(
             id = "bk_008",
@@ -114,7 +114,7 @@ object BookCatalogSource {
             pages = 159,
             language = "FR",
             rating = 4.7f,
-            inStock = true
+            stockQuantity = 0
         )
     )
 

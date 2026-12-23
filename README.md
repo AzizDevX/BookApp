@@ -14,7 +14,7 @@ Modern bilingual (**English & French**) Android Book Store platform built with *
 
 ## 🔐 Admin Dashboard (Local Demo)
 
-Sign in from the regular login screen with **admin@bookapp.com** and **Admin123!** to open the admin dashboard. It supports adding, editing, and removing books, viewing registered users, and removing a user with their local orders, addresses, favorites, and cart items. Book covers are suggested from Open Library using the title and author; admins can replace a suggestion with an image from the device gallery.
+Sign in from the regular login screen with **admin@bookapp.com** and **Admin123!** to open the admin dashboard. It supports adding, editing, and removing books, setting per-book stock quantities, viewing registered users, and removing a user with their local orders, addresses, favorites, and cart items. Existing books start with zero stock until the admin enters actual quantities. Cart additions and checkout validate available stock, successful orders decrement it, and cancellations restore it. The sales statistics screen reports on a selected book or category, supports a date range, stores saved reports in local history, and exports PDF files. New orders save book and category snapshots; older orders without item details are shown separately as unattributed sales. Book covers are suggested from Open Library using the title and author; admins can replace a suggestion with an image from the device gallery.
 
 This is a local demo login backed by the app and Room database; it is not secure production authorization. Replace it with server-side authentication and role checks before deploying the dashboard.
 
@@ -22,7 +22,7 @@ This is a local demo login backed by the app and Room database; it is not secure
 
 ## 🛠️ Tech Stack (User App)
 - **Language & UI**: Kotlin, XML, ViewBinding, Material 3, Edge-to-Edge System Bars
-- **Local Database**: **AndroidX Room (`2.6.1`) + KSP** (`users`, `addresses`, `books`, `favorites`, `cart_items`, `orders`)
+- **Local Database**: **AndroidX Room (`2.6.1`) + KSP** (`users`, `addresses`, `books` with inventory counts, `favorites`, `cart_items`, `orders`, `order_items`, and local sales-report history)
 - **Navigation**: Jetpack Navigation Component (`nav_graph.xml`)
 - **Security & Auth**: SHA-256 password hashing, `androidx.biometric:biometric`, Google Sign-In (`play-services-auth`)
 - **Media**: **Cloudinary** unsigned image upload & token deletion + **Glide**

@@ -62,12 +62,17 @@ class OrdersAdapter(
                 R.color.colorStatusPendingBg
             )
             OrderStatus.PROCESSING -> Triple(
-                ctx.getString(R.string.lbl_processing),
+                ctx.getString(R.string.lbl_confirmed),
                 R.color.colorStatusProcessing,
                 R.color.colorStatusProcessingBg
             )
-            OrderStatus.SHIPPED, OrderStatus.OUT_FOR_DELIVERY -> Triple(
+            OrderStatus.SHIPPED -> Triple(
                 ctx.getString(R.string.lbl_shipped),
+                R.color.colorStatusShipped,
+                R.color.colorStatusShippedBg
+            )
+            OrderStatus.OUT_FOR_DELIVERY -> Triple(
+                ctx.getString(R.string.lbl_out_for_delivery),
                 R.color.colorStatusShipped,
                 R.color.colorStatusShippedBg
             )

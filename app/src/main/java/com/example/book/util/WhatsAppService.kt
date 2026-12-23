@@ -5,6 +5,7 @@ import android.content.Intent
 import android.net.Uri
 import android.util.Log
 import com.example.book.BuildConfig
+import com.example.book.model.OrderStatus
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaType
@@ -15,8 +16,8 @@ import org.json.JSONObject
 import java.util.concurrent.TimeUnit
 
 /**
- * Sends order confirmations to the customer's phone via WhatsApp Cloud API (Meta Graph API)
- * when WHATSAPP_TOKEN & WHATSAPP_PHONE_ID are configured in local.properties,
+ * Sends order confirmations & status updates to the customer's phone via WhatsApp Cloud API
+ * (Meta Graph API) when WHATSAPP_TOKEN & WHATSAPP_PHONE_ID are configured in local.properties,
  * or falls back to a pre-filled wa.me WhatsApp message intent.
  */
 object WhatsAppService {
@@ -48,6 +49,28 @@ object WhatsAppService {
             "Thank you for shopping with BookApp!"
     }
 
+    fun buildOrderStatusMessage(
+        orderNumber: String,
+        recipientName: String,
+        newStatus: OrderStatus,
+        totalTnd: Double,
+        deliveryAddress: String
+    ): String {
+        val statusLabel = when (newStatus) {
+            OrderStatus.PENDING -> "Pending"
+            OrderStatus.PROCESSING -> "Confirmed & Preparing"
+            OrderStatus.SHIPPED -> "Shipped"
+            OrderStatus.OUT_FOR_DELIVERY -> "Out for Delivery"
+            OrderStatus.DELIVERED -> "Delivered"
+            OrderStatus.CANCELLED -> "Cancelled"
+        }
+        return "📦 BookApp Order Update\n" +
+            "Hello $recipientName,\n" +
+            "Your order $orderNumber is now: $statusLabel\n" +
+            "Total: ${CartNotificationHelper.formatTnd(totalTnd)} TND (Cash on Delivery)\n" +
+            "Address: $deliveryAddress"
+    }
+
     private fun normalizePhone(phone: String): String {
         var digits = phone.filter { it.isDigit() }
         if (digits.startsWith("00")) {
@@ -65,13 +88,37 @@ object WhatsAppService {
         recipientName: String,
         totalTnd: Double,
         deliveryAddress: String
+    ): Boolean {
+        val bodyText = buildOrderMessage(orderNumber, recipientName, totalTnd, deliveryAddress)
+        return sendCloudMessage(phone, bodyText)
+    }
+
+    suspend fun sendOrderStatusUpdate(
+        phone: String,
+        orderNumber: String,
+        recipientName: String,
+        newStatus: OrderStatus,
+        totalTnd: Double,
+        deliveryAddress: String
+    ): Boolean {
+        val bodyText = buildOrderStatusMessage(
+            orderNumber = orderNumber,
+            recipientName = recipientName,
+            newStatus = newStatus,
+            totalTnd = totalTnd,
+            deliveryAddress = deliveryAddress
+        )
+        return sendCloudMessage(phone, bodyText)
+    }
+
+    private suspend fun sendCloudMessage(
+        phone: String,
+        bodyText: String
     ): Boolean = withContext(Dispatchers.IO) {
         if (!isCloudApiConfigured()) return@withContext false
 
         val cleanPhone = normalizePhone(phone)
         if (cleanPhone.isBlank()) return@withContext false
-
-        val bodyText = buildOrderMessage(orderNumber, recipientName, totalTnd, deliveryAddress)
 
         return@withContext try {
             val payload = JSONObject().apply {
@@ -135,8 +182,31 @@ object WhatsAppService {
         totalTnd: Double,
         deliveryAddress: String
     ) {
-        val cleanPhone = normalizePhone(phone)
         val message = buildOrderMessage(orderNumber, recipientName, totalTnd, deliveryAddress)
+        openWhatsAppTextIntent(context, phone, message)
+    }
+
+    fun openWhatsAppStatusIntent(
+        context: Context,
+        phone: String,
+        orderNumber: String,
+        recipientName: String,
+        newStatus: OrderStatus,
+        totalTnd: Double,
+        deliveryAddress: String
+    ) {
+        val message = buildOrderStatusMessage(
+            orderNumber = orderNumber,
+            recipientName = recipientName,
+            newStatus = newStatus,
+            totalTnd = totalTnd,
+            deliveryAddress = deliveryAddress
+        )
+        openWhatsAppTextIntent(context, phone, message)
+    }
+
+    private fun openWhatsAppTextIntent(context: Context, phone: String, message: String) {
+        val cleanPhone = normalizePhone(phone)
         val uri = Uri.parse("https://wa.me/$cleanPhone?text=${Uri.encode(message)}")
         val intent = Intent(Intent.ACTION_VIEW, uri).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

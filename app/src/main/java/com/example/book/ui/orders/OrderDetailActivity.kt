@@ -35,6 +35,7 @@ class OrderDetailActivity : BaseActivity() {
     private lateinit var binding: ActivityOrderDetailBinding
     private val dateFormatter = SimpleDateFormat("MMM dd, yyyy • hh:mm a", Locale.getDefault())
     private val shortDateFormatter = SimpleDateFormat("MMM dd, yyyy", Locale.getDefault())
+    private var orderId: String = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -45,12 +46,16 @@ class OrderDetailActivity : BaseActivity() {
         binding.toolbarOrderDetail.setNavigationOnClickListener { finish() }
         binding.rvOrderDetailItems.layoutManager = LinearLayoutManager(this)
 
-        val orderId = intent.getStringExtra(EXTRA_ORDER_ID).orEmpty()
+        orderId = intent.getStringExtra(EXTRA_ORDER_ID).orEmpty()
         if (orderId.isBlank()) {
             finish()
             return
         }
+    }
 
+    override fun onResume() {
+        super.onResume()
+        if (orderId.isBlank()) return
         lifecycleScope.launch {
             val order = BookAppRepository.getOrderById(this@OrderDetailActivity, orderId)
             if (order == null) {

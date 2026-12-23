@@ -1,12 +1,16 @@
 package com.example.book.data
 
 import android.content.Context
+import androidx.room.withTransaction
 import com.example.book.data.local.AddressEntity
 import com.example.book.data.local.AppDatabase
 import com.example.book.data.local.BookEntity
 import com.example.book.data.local.CartItemEntity
 import com.example.book.data.local.FavoriteEntity
 import com.example.book.data.local.OrderEntity
+import com.example.book.data.local.OrderItemEntity
+import com.example.book.data.local.SalesReportEntity
+import com.example.book.data.local.SalesReportRowEntity
 import com.example.book.data.local.UserEntity
 import com.example.book.model.Address
 import com.example.book.model.Book
@@ -215,12 +219,14 @@ object BookAppRepository {
     }
 
     suspend fun saveAdminBook(context: Context, book: Book): Result<Unit> = runCatching {
+        require(book.stockQuantity >= 0) { "Stock quantity cannot be negative." }
         val cleanBook = book.copy(
             title = book.title.trim(),
             author = book.author.trim(),
             category = book.category.trim(),
             coverUrl = book.coverUrl.trim(),
-            description = book.description.trim()
+            description = book.description.trim(),
+            inStock = book.stockQuantity > 0
         )
         db(context).bookDao().upsertBook(BookEntity.fromModel(cleanBook))
     }
@@ -242,18 +248,24 @@ object BookAppRepository {
 
     suspend fun toggleFavorite(context: Context, userId: String, book: Book): Boolean {
         val favDao = db(context).favoriteDao()
+        val bookDao = db(context).bookDao()
+        if (bookDao.getBookById(book.id) == null) {
+            bookDao.upsertBook(BookEntity.fromModel(book))
+        }
         return if (favDao.isFavorite(userId, book.id)) {
             favDao.removeFavorite(userId, book.id)
             false
         } else {
-            db(context).bookDao().upsertBook(BookEntity.fromModel(book))
             favDao.addFavorite(FavoriteEntity(userId = userId, bookId = book.id))
             true
         }
     }
 
     suspend fun addFavorite(context: Context, userId: String, book: Book) {
-        db(context).bookDao().upsertBook(BookEntity.fromModel(book))
+        val bookDao = db(context).bookDao()
+        if (bookDao.getBookById(book.id) == null) {
+            bookDao.upsertBook(BookEntity.fromModel(book))
+        }
         db(context).favoriteDao().addFavorite(FavoriteEntity(userId = userId, bookId = book.id))
     }
 
@@ -266,20 +278,50 @@ object BookAppRepository {
             .map { rows -> rows.map { CartItem(book = it.book.toModel(), quantity = it.quantity) } }
     }
 
-    suspend fun addToCart(context: Context, userId: String, book: Book) {
-        db(context).bookDao().upsertBook(BookEntity.fromModel(book))
-        val cartDao = db(context).cartDao()
-        val existing = cartDao.getCartItem(userId, book.id)
-        val newQty = (existing?.quantity ?: 0) + 1
-        cartDao.upsertCartItem(CartItemEntity(userId = userId, bookId = book.id, quantity = newQty))
+    suspend fun addToCart(context: Context, userId: String, book: Book): Result<Unit> = runCatching {
+        val database = db(context)
+        val bookDao = database.bookDao()
+        database.withTransaction {
+            if (bookDao.getBookById(book.id) == null) {
+                bookDao.upsertBook(BookEntity.fromModel(book))
+            }
+            val storedBook = bookDao.getBookById(book.id)
+                ?: throw IllegalStateException("BOOK_NOT_FOUND")
+            val cartDao = database.cartDao()
+            val existing = cartDao.getCartItem(userId, book.id)
+            if ((existing?.quantity ?: 0) >= storedBook.stockQuantity) {
+                throw IllegalStateException("INSUFFICIENT_STOCK")
+            }
+            cartDao.upsertCartItem(
+                CartItemEntity(
+                    userId = userId,
+                    bookId = book.id,
+                    quantity = (existing?.quantity ?: 0) + 1
+                )
+            )
+        }
     }
 
-    suspend fun updateCartQuantity(context: Context, userId: String, bookId: String, quantity: Int) {
-        val cartDao = db(context).cartDao()
-        if (quantity <= 0) {
-            cartDao.removeCartItem(userId, bookId)
-        } else {
-            cartDao.upsertCartItem(CartItemEntity(userId = userId, bookId = bookId, quantity = quantity))
+    suspend fun updateCartQuantity(
+        context: Context,
+        userId: String,
+        bookId: String,
+        quantity: Int
+    ): Result<Unit> = runCatching {
+        val database = db(context)
+        database.withTransaction {
+            if (quantity <= 0) {
+                database.cartDao().removeCartItem(userId, bookId)
+            } else {
+                val book = database.bookDao().getBookById(bookId)
+                    ?: throw IllegalStateException("BOOK_NOT_FOUND")
+                if (quantity > book.stockQuantity) {
+                    throw IllegalStateException("INSUFFICIENT_STOCK")
+                }
+                database.cartDao().upsertCartItem(
+                    CartItemEntity(userId = userId, bookId = bookId, quantity = quantity)
+                )
+            }
         }
     }
 
@@ -330,6 +372,117 @@ object BookAppRepository {
     fun observeAllOrders(context: Context): Flow<List<Order>> =
         db(context).orderDao().observeAllOrders().map { orders -> orders.map { it.toModel() } }
 
+    fun observeAdminSalesReportHistory(context: Context): Flow<List<SalesReportEntity>> =
+        db(context).salesReportDao().observeReports()
+
+    suspend fun getAdminSalesReportTargets(
+        context: Context,
+        grouping: SalesGrouping
+    ): List<SalesReportTarget> {
+        ensureCatalogSeeded(context)
+        val database = db(context)
+        val savedBooks = database.orderDao().getAllOrderItems()
+        return when (grouping) {
+            SalesGrouping.BOOK -> {
+                val targets = linkedMapOf<String, String>()
+                savedBooks.forEach { targets.putIfAbsent(it.bookId, it.title) }
+                database.bookDao().getAllBooksOnce().forEach { targets[it.id] = it.title }
+                targets.map { (key, label) -> SalesReportTarget(key, label) }
+            }
+            SalesGrouping.CATEGORY -> {
+                val categories = linkedMapOf<String, String>()
+                savedBooks.forEach {
+                    AdminSalesReportBuilder.categories(it.category).forEach { category ->
+                        categories.putIfAbsent("category:${category.lowercase()}", category)
+                    }
+                }
+                database.bookDao().getAllBooksOnce().forEach { book ->
+                    AdminSalesReportBuilder.categories(book.category).forEach { category ->
+                        categories["category:${category.lowercase()}"] = category
+                    }
+                }
+                categories.map { (key, label) -> SalesReportTarget(key, label) }
+            }
+        }
+    }
+
+    suspend fun createAdminSalesReport(
+        context: Context,
+        grouping: SalesGrouping,
+        target: SalesReportTarget,
+        startDate: Long,
+        endDate: Long
+    ): AdminSalesReport {
+        val database = db(context)
+        val (orders, orderItems) = database.withTransaction {
+            database.orderDao().getAllOrdersOnce() to database.orderDao().getAllOrderItems()
+        }
+        return AdminSalesReportBuilder.build(
+            orders = orders.map { it.toModel() },
+            orderItems = orderItems,
+            grouping = grouping,
+            target = target,
+            startDate = startDate,
+            endDate = endDate,
+            reportId = UUID.randomUUID().toString()
+        )
+    }
+
+    suspend fun getAdminSalesReport(context: Context, reportId: String): AdminSalesReport? {
+        val database = db(context)
+        val entity = database.salesReportDao().getReport(reportId) ?: return null
+        val rows = database.salesReportDao().getReportRows(reportId).map {
+            SalesReportRow(
+                key = it.rowKey,
+                label = it.label,
+                quantity = it.quantity,
+                orderCount = it.orderCount,
+                sales = it.sales
+            )
+        }
+        return AdminSalesReport(
+            id = entity.id,
+            grouping = SalesGrouping.fromKey(entity.grouping),
+            targetKey = entity.targetKey,
+            targetLabel = entity.targetLabel,
+            startDate = entity.startDate,
+            endDate = entity.endDate,
+            createdAt = entity.createdAt,
+            rows = rows,
+            totalSales = entity.totalSales,
+            totalUnits = entity.totalUnits,
+            orderCount = entity.orderCount
+        )
+    }
+
+    suspend fun saveAdminSalesReport(context: Context, report: AdminSalesReport) {
+        val reportDao = db(context).salesReportDao()
+        reportDao.saveReport(
+            report = SalesReportEntity(
+                id = report.id,
+                grouping = report.grouping.key,
+                targetKey = report.targetKey,
+                targetLabel = report.targetLabel,
+                startDate = report.startDate,
+                endDate = report.endDate,
+                createdAt = report.createdAt,
+                totalSales = report.totalSales,
+                totalUnits = report.totalUnits,
+                orderCount = report.orderCount
+            ),
+            rows = report.rows.map {
+                SalesReportRowEntity(
+                    reportId = report.id,
+                    rowKey = it.key,
+                    label = it.label,
+                    quantity = it.quantity,
+                    orderCount = it.orderCount,
+                    sales = it.sales
+                )
+            }
+        )
+    }
+
     suspend fun seedSampleOrdersIfEmpty(
         context: Context,
         userId: String,
@@ -344,7 +497,9 @@ object BookAppRepository {
     }
 
     suspend fun getOrderById(context: Context, orderId: String): Order? = withContext(Dispatchers.IO) {
-        db(context).orderDao().getOrderById(orderId)?.toModel()
+        val dao = db(context).orderDao()
+        val order = dao.getOrderById(orderId) ?: return@withContext null
+        order.toModel().copy(items = dao.getOrderItems(orderId).map { it.toCartItem() })
     }
 
     suspend fun cancelOrder(
@@ -352,18 +507,25 @@ object BookAppRepository {
         userId: String,
         orderId: String
     ): Result<Unit> = withContext(Dispatchers.IO) {
-        val dao = db(context).orderDao()
-        val entity = dao.getOrderById(orderId)
-            ?: return@withContext Result.failure(IllegalStateException("ORDER_NOT_FOUND"))
-        if (entity.userId != userId) {
-            return@withContext Result.failure(IllegalStateException("UNAUTHORIZED"))
+        val database = db(context)
+        runCatching {
+            database.withTransaction {
+                val dao = database.orderDao()
+                val entity = dao.getOrderById(orderId)
+                    ?: throw IllegalStateException("ORDER_NOT_FOUND")
+                if (entity.userId != userId) throw IllegalStateException("UNAUTHORIZED")
+                val status = runCatching { OrderStatus.valueOf(entity.status) }
+                    .getOrDefault(OrderStatus.PENDING)
+                if (status == OrderStatus.DELIVERED || status == OrderStatus.CANCELLED) {
+                    throw IllegalStateException("CANNOT_CANCEL")
+                }
+                val orderItems = dao.getOrderItems(orderId)
+                dao.updateOrder(entity.copy(status = OrderStatus.CANCELLED.name))
+                orderItems.forEach { item ->
+                    database.bookDao().restoreStock(item.bookId, item.quantity)
+                }
+            }
         }
-        val status = runCatching { OrderStatus.valueOf(entity.status) }.getOrDefault(OrderStatus.PENDING)
-        if (status == OrderStatus.DELIVERED || status == OrderStatus.CANCELLED) {
-            return@withContext Result.failure(IllegalStateException("CANNOT_CANCEL"))
-        }
-        dao.insertOrder(entity.copy(status = OrderStatus.CANCELLED.name))
-        Result.success(Unit)
     }
 
     suspend fun updateOrderStatus(
@@ -395,8 +557,14 @@ object BookAppRepository {
         recipientPhone: String,
         deliveryAddress: String,
         totalAmount: Double,
+        items: List<CartItem>,
         deliveryFee: Double = 7.0
     ): Result<Order> = runCatching {
+        require(items.isNotEmpty()) { "CART_EMPTY" }
+        require(items.all { it.book.id.isNotBlank() && it.quantity > 0 }) { "INVALID_CART_ITEM" }
+        val groupedItems = items.groupBy { it.book.id }.values.map { sameBookItems ->
+            sameBookItems.first().copy(quantity = sameBookItems.sumOf { it.quantity })
+        }
         val id = "ord_${UUID.randomUUID()}"
         val orderNumber = "#BK-${(1000..9999).random()}"
         val entity = OrderEntity(
@@ -412,8 +580,29 @@ object BookAppRepository {
             paymentMethod = "CASH_ON_DELIVERY",
             createdAt = System.currentTimeMillis()
         )
-        db(context).orderDao().insertOrder(entity)
-        db(context).cartDao().clearCart(userId)
+        val database = db(context)
+        database.withTransaction {
+            groupedItems.forEach { item ->
+                if (database.bookDao().decrementStockIfAvailable(item.book.id, item.quantity) != 1) {
+                    throw IllegalStateException("INSUFFICIENT_STOCK")
+                }
+            }
+            database.orderDao().insertOrder(entity)
+            database.orderDao().insertOrderItems(
+                groupedItems.map { item ->
+                    OrderItemEntity(
+                        orderId = id,
+                        bookId = item.book.id,
+                        title = item.book.title,
+                        author = item.book.author,
+                        category = item.book.category,
+                        unitPrice = item.book.price,
+                        quantity = item.quantity
+                    )
+                }
+            )
+            database.cartDao().clearCart(userId)
+        }
         entity.toModel()
     }
 }

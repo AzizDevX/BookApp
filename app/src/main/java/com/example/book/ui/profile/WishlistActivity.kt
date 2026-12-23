@@ -127,7 +127,19 @@ class WishlistActivity : BaseActivity() {
         if (uid.isBlank()) return
 
         lifecycleScope.launch {
-            BookAppRepository.addToCart(this@WishlistActivity, uid, book)
+            val result = BookAppRepository.addToCart(this@WishlistActivity, uid, book)
+            if (result.isFailure) {
+                val error = result.exceptionOrNull()
+                AppFeedback.showError(
+                    binding.root,
+                    if (error?.message == "INSUFFICIENT_STOCK") {
+                        getString(R.string.err_insufficient_stock)
+                    } else {
+                        error?.localizedMessage ?: getString(R.string.admin_action_failed)
+                    }
+                )
+                return@launch
+            }
             CartNotificationHelper.notifyAddedToCart(this@WishlistActivity, book)
             AppFeedback.showSuccess(binding.root, getString(R.string.msg_added_to_cart, book.title))
         }

@@ -1,10 +1,13 @@
 package com.example.book.data.local
 
 import androidx.room.Entity
+import androidx.room.ColumnInfo
+import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
 import com.example.book.model.Address
 import com.example.book.model.Book
+import com.example.book.model.CartItem
 import com.example.book.model.Order
 import com.example.book.model.OrderStatus
 import com.example.book.model.User
@@ -83,7 +86,8 @@ data class BookEntity(
     val pages: Int = 0,
     val language: String = "FR",
     val rating: Float = 4.5f,
-    val inStock: Boolean = true
+    @ColumnInfo(defaultValue = "0") val stockQuantity: Int = 0,
+    val inStock: Boolean = false
 ) {
     fun toModel(): Book = Book(
         id = id,
@@ -96,7 +100,8 @@ data class BookEntity(
         pages = pages,
         language = language,
         rating = rating,
-        inStock = inStock
+        stockQuantity = stockQuantity,
+        inStock = stockQuantity > 0
     )
 
     companion object {
@@ -111,7 +116,8 @@ data class BookEntity(
             pages = book.pages,
             language = book.language,
             rating = book.rating,
-            inStock = book.inStock
+            stockQuantity = book.stockQuantity.coerceAtLeast(0),
+            inStock = book.stockQuantity > 0
         )
     }
 }
@@ -164,3 +170,73 @@ data class OrderEntity(
         createdAt = createdAt
     )
 }
+
+@Entity(
+    tableName = "order_items",
+    primaryKeys = ["orderId", "bookId"],
+    indices = [Index(value = ["orderId"])],
+    foreignKeys = [
+        ForeignKey(
+            entity = OrderEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["orderId"],
+            onDelete = ForeignKey.CASCADE
+        )
+    ]
+)
+data class OrderItemEntity(
+    val orderId: String,
+    val bookId: String,
+    val title: String,
+    val author: String,
+    val category: String,
+    val unitPrice: Double,
+    val quantity: Int
+) {
+    fun toCartItem() = CartItem(
+        book = Book(
+            id = bookId,
+            title = title,
+            author = author,
+            price = unitPrice,
+            category = category
+        ),
+        quantity = quantity
+    )
+}
+
+@Entity(tableName = "sales_report_history")
+data class SalesReportEntity(
+    @PrimaryKey val id: String,
+    val grouping: String,
+    val targetKey: String,
+    val targetLabel: String,
+    val startDate: Long,
+    val endDate: Long,
+    val createdAt: Long,
+    val totalSales: Double,
+    val totalUnits: Int,
+    val orderCount: Int
+)
+
+@Entity(
+    tableName = "sales_report_rows",
+    primaryKeys = ["reportId", "rowKey"],
+    indices = [Index(value = ["reportId"])],
+    foreignKeys = [
+        ForeignKey(
+            entity = SalesReportEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["reportId"],
+            onDelete = ForeignKey.CASCADE
+        )
+    ]
+)
+data class SalesReportRowEntity(
+    val reportId: String,
+    val rowKey: String,
+    val label: String,
+    val quantity: Int,
+    val orderCount: Int,
+    val sales: Double
+)

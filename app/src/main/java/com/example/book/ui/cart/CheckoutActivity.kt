@@ -209,6 +209,7 @@ class CheckoutActivity : BaseActivity() {
                 recipientPhone = addr.phone,
                 deliveryAddress = addr.formattedSummary(),
                 totalAmount = total,
+                items = cartItems,
                 deliveryFee = deliveryFee
             )
             binding.btnPlaceOrder.isEnabled = true
@@ -240,7 +241,14 @@ class CheckoutActivity : BaseActivity() {
                 )
                 finish()
             }.onFailure { err ->
-                AppFeedback.showError(binding.root, err.localizedMessage ?: "Order failed")
+                AppFeedback.showError(
+                    binding.root,
+                    if (err.message == "INSUFFICIENT_STOCK") {
+                        getString(R.string.err_insufficient_stock)
+                    } else {
+                        err.localizedMessage ?: "Order failed"
+                    }
+                )
             }
         }
     }

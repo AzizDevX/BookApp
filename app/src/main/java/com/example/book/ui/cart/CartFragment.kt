@@ -48,7 +48,23 @@ class CartFragment : Fragment() {
             onQuantityChange = { item, newQty ->
                 if (uid.isNotBlank()) {
                     viewLifecycleOwner.lifecycleScope.launch {
-                        BookAppRepository.updateCartQuantity(requireContext(), uid, item.book.id, newQty)
+                        val result = BookAppRepository.updateCartQuantity(
+                            requireContext(),
+                            uid,
+                            item.book.id,
+                            newQty
+                        )
+                        if (result.isFailure && _binding != null) {
+                            val error = result.exceptionOrNull()
+                            AppFeedback.showError(
+                                binding.root,
+                                if (error?.message == "INSUFFICIENT_STOCK") {
+                                    getString(R.string.err_insufficient_stock)
+                                } else {
+                                    error?.localizedMessage ?: getString(R.string.admin_action_failed)
+                                }
+                            )
+                        }
                     }
                 }
             },
@@ -142,13 +158,21 @@ class CartFragment : Fragment() {
                 recipientPhone = user.phone.ifBlank { "+21655123456" },
                 deliveryAddress = "Tunis, Tunisia",
                 totalAmount = total,
+                items = currentItems,
                 deliveryFee = deliveryFee
             )
             result.onSuccess {
                 AppFeedback.showSuccess(binding.root, getString(R.string.lbl_order_placed))
                 (activity as? MainActivity)?.switchTab(R.id.nav_orders)
             }.onFailure { err ->
-                AppFeedback.showError(binding.root, err.localizedMessage ?: "Order failed")
+                AppFeedback.showError(
+                    binding.root,
+                    if (err.message == "INSUFFICIENT_STOCK") {
+                        getString(R.string.err_insufficient_stock)
+                    } else {
+                        err.localizedMessage ?: "Order failed"
+                    }
+                )
             }
         }
     }

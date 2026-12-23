@@ -25,7 +25,8 @@ data class Book(
     val pages: Int = 0,
     val language: String = "FR",
     val rating: Float = 0f,
-    val inStock: Boolean = true
+    val stockQuantity: Int = 0,
+    val inStock: Boolean = false
 ) {
     fun categoriesList(): List<String> =
         category.split(",").map { it.trim() }.filter { it.isNotEmpty() }

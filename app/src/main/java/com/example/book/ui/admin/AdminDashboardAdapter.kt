@@ -87,10 +87,11 @@ class AdminDashboardAdapter(
             CartNotificationHelper.formatTnd(book.price)
         )
         holder.binding.tvAdminBookStock.text = context.getString(
-            if (book.inStock) R.string.lbl_in_stock else R.string.lbl_out_of_stock
+            R.string.admin_book_stock_count,
+            book.stockQuantity
         )
         holder.binding.tvAdminBookStock.setTextColor(
-            context.getColor(if (book.inStock) R.color.colorSuccess else R.color.colorError)
+            context.getColor(if (book.stockQuantity > 0) R.color.colorSuccess else R.color.colorError)
         )
         if (book.coverUrl.isNotBlank()) {
             Glide.with(context)

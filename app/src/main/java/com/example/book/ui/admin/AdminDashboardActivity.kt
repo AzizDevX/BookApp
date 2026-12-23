@@ -9,7 +9,6 @@ import android.util.Log
 import android.text.InputType
 import android.view.View
 import android.widget.ArrayAdapter
-import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
 import androidx.activity.result.contract.ActivityResultContracts
@@ -119,6 +118,9 @@ class AdminDashboardActivity : BaseActivity() {
             openLogin()
         }
         binding.btnAddBook.setOnClickListener { showBookEditor(null) }
+        binding.btnAdminSalesStatistics.setOnClickListener {
+            startActivity(Intent(this, AdminSalesStatisticsActivity::class.java))
+        }
         binding.btnBooksTab.setOnClickListener { selectTab(AdminTab.BOOKS) }
         binding.btnOrdersTab.setOnClickListener { selectTab(AdminTab.ORDERS) }
         binding.btnUsersTab.setOnClickListener { selectTab(AdminTab.USERS) }
@@ -365,12 +367,12 @@ class AdminDashboardActivity : BaseActivity() {
             InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE,
             minLines = 2
         )
-        val stockField = CheckBox(this).apply {
-            text = getString(R.string.admin_book_in_stock)
-            isChecked = book?.inStock ?: true
-            setPadding(dp(4), dp(8), dp(4), dp(8))
-        }
-        fields.addView(stockField)
+        val stockField = addInput(
+            fields,
+            getString(R.string.admin_book_stock_quantity),
+            book?.stockQuantity?.toString() ?: "0",
+            InputType.TYPE_CLASS_NUMBER
+        )
 
         var currentCoverUrl = book?.coverUrl.orEmpty()
         var pendingCoverFile: File? = null
@@ -498,13 +500,16 @@ class AdminDashboardActivity : BaseActivity() {
                 val price = priceField.input.text?.toString()?.trim()
                     ?.replace(',', '.')
                     ?.toDoubleOrNull()
+                val stockQuantity = stockField.input.text?.toString()?.trim()?.toIntOrNull()
                 titleField.parentLayout.error = if (title.isBlank()) getString(R.string.err_field_required) else null
                 authorField.parentLayout.error = if (author.isBlank()) getString(R.string.err_field_required) else null
                 priceField.parentLayout.error =
                     if (price == null || price <= 0.0) getString(R.string.admin_invalid_price) else null
+                stockField.parentLayout.error =
+                    if (stockQuantity == null || stockQuantity < 0) getString(R.string.admin_invalid_stock_quantity) else null
                 categoryField.parentLayout.error =
                     if (categoryField.selectedCategory.isBlank()) getString(R.string.err_field_required) else null
-                if (title.isBlank() || author.isBlank() || price == null || price <= 0.0 ||
+                if (title.isBlank() || author.isBlank() || price == null || price <= 0.0 || stockQuantity == null || stockQuantity < 0 ||
                     categoryField.selectedCategory.isBlank()
                 ) return@setOnClickListener
 
@@ -519,7 +524,8 @@ class AdminDashboardActivity : BaseActivity() {
                     pages = book?.pages ?: 0,
                     language = book?.language ?: "EN",
                     rating = book?.rating ?: 0f,
-                    inStock = stockField.isChecked
+                    stockQuantity = stockQuantity,
+                    inStock = stockQuantity > 0
                 )
                 saveButton.isEnabled = false
                 dialog.setCancelable(false)

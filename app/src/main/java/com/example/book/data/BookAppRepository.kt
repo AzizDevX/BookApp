@@ -528,6 +528,28 @@ object BookAppRepository {
         }
     }
 
+    suspend fun updateOrderStatus(
+        context: Context,
+        orderId: String,
+        newStatus: OrderStatus
+    ): Result<Order> = withContext(Dispatchers.IO) {
+        val dao = db(context).orderDao()
+        val entity = dao.getOrderById(orderId)
+            ?: return@withContext Result.failure(IllegalStateException("ORDER_NOT_FOUND"))
+        val updated = entity.copy(status = newStatus.name)
+        dao.insertOrder(updated)
+        Result.success(updated.toModel())
+    }
+
+    suspend fun deleteOrder(
+        context: Context,
+        orderId: String
+    ): Result<Unit> = withContext(Dispatchers.IO) {
+        runCatching {
+            db(context).orderDao().deleteOrderById(orderId)
+        }
+    }
+
     suspend fun placeOrderFromCart(
         context: Context,
         userId: String,

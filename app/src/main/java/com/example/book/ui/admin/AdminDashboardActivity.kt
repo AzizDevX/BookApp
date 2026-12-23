@@ -29,12 +29,15 @@ import com.example.book.data.BookAppRepository
 import com.example.book.databinding.ActivityAdminDashboardBinding
 import com.example.book.databinding.ViewAdminBookCoverBinding
 import com.example.book.model.Book
+import com.example.book.model.Order
+import com.example.book.model.OrderStatus
 import com.example.book.model.User
 import com.example.book.ui.auth.LoginActivity
 import com.example.book.ui.base.BaseActivity
 import com.example.book.util.BookCoverLookup
 import com.example.book.util.CartNotificationHelper
 import com.example.book.util.SessionManager
+import com.example.book.util.WhatsAppService
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.textfield.MaterialAutoCompleteTextView
@@ -78,11 +81,14 @@ class AdminDashboardActivity : BaseActivity() {
     private lateinit var sessionManager: SessionManager
     private lateinit var adapter: AdminDashboardAdapter
 
+    private enum class AdminTab { BOOKS, ORDERS, USERS }
+
     private var allBooks: List<Book> = emptyList()
+    private var allOrders: List<Order> = emptyList()
     private var allUsers: List<User> = emptyList()
     private var orderCount = 0
     private var totalRevenue = 0.0
-    private var showingUsers = false
+    private var currentTab = AdminTab.BOOKS
     private var searchQuery = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -100,6 +106,8 @@ class AdminDashboardActivity : BaseActivity() {
         adapter = AdminDashboardAdapter(
             onEditBook = ::showBookEditor,
             onDeleteBook = ::confirmDeleteBook,
+            onChangeOrderStatus = ::showOrderStatusDialog,
+            onDeleteOrder = ::confirmDeleteOrder,
             onDeleteUser = ::confirmDeleteUser
         )
         binding.rvAdminItems.layoutManager = LinearLayoutManager(this)
@@ -113,14 +121,16 @@ class AdminDashboardActivity : BaseActivity() {
         binding.btnAdminSalesStatistics.setOnClickListener {
             startActivity(Intent(this, AdminSalesStatisticsActivity::class.java))
         }
-        binding.btnBooksTab.setOnClickListener { setShowingUsers(false) }
-        binding.btnUsersTab.setOnClickListener { setShowingUsers(true) }
+        binding.btnBooksTab.setOnClickListener { selectTab(AdminTab.BOOKS) }
+        binding.btnOrdersTab.setOnClickListener { selectTab(AdminTab.ORDERS) }
+        binding.btnUsersTab.setOnClickListener { selectTab(AdminTab.USERS) }
+        binding.cardMetricOrders.setOnClickListener { selectTab(AdminTab.ORDERS) }
         binding.etAdminSearch.doAfterTextChanged {
             searchQuery = it?.toString()?.trim().orEmpty()
             renderItems()
         }
 
-        setShowingUsers(false)
+        selectTab(AdminTab.BOOKS)
         observeAdminData()
     }
 
@@ -143,40 +153,57 @@ class AdminDashboardActivity : BaseActivity() {
                 }
                 launch {
                     BookAppRepository.observeAllOrders(this@AdminDashboardActivity).collect { orders ->
+                        allOrders = orders
                         orderCount = orders.size
-                        totalRevenue = orders.sumOf { it.totalAmount }
+                        totalRevenue = orders
+                            .filter { it.status != OrderStatus.CANCELLED }
+                            .sumOf { it.totalAmount }
                         binding.tvMetricOrders.text = orderCount.toString()
                         binding.tvMetricRevenue.text = getString(
                             R.string.lbl_currency_format,
                             CartNotificationHelper.formatTnd(totalRevenue)
                         )
+                        if (currentTab == AdminTab.ORDERS) {
+                            renderItems()
+                        }
                     }
                 }
             }
         }
     }
 
-    private fun setShowingUsers(showUsers: Boolean) {
-        showingUsers = showUsers
+    private fun selectTab(tab: AdminTab) {
+        currentTab = tab
         val selectedColor = getColor(R.color.colorPrimary)
         val unselectedColor = getColor(R.color.colorSurface)
         val selectedText = getColor(R.color.colorWhite)
         val unselectedText = getColor(R.color.colorPrimary)
+        val dividerColor = getColor(R.color.colorDivider)
 
-        binding.btnBooksTab.backgroundTintList =
-            ColorStateList.valueOf(if (showUsers) unselectedColor else selectedColor)
-        binding.btnBooksTab.setTextColor(if (showUsers) unselectedText else selectedText)
-        binding.btnBooksTab.strokeColor =
-            ColorStateList.valueOf(if (showUsers) getColor(R.color.colorDivider) else selectedColor)
-        binding.btnUsersTab.backgroundTintList =
-            ColorStateList.valueOf(if (showUsers) selectedColor else unselectedColor)
-        binding.btnUsersTab.setTextColor(if (showUsers) selectedText else unselectedText)
-        binding.btnUsersTab.strokeColor =
-            ColorStateList.valueOf(if (showUsers) selectedColor else getColor(R.color.colorDivider))
-        binding.tvListHeading.setText(if (showUsers) R.string.admin_users else R.string.admin_books)
-        binding.btnAddBook.visibility = if (showUsers) View.GONE else View.VISIBLE
+        fun styleTab(btn: com.google.android.material.button.MaterialButton, active: Boolean) {
+            btn.backgroundTintList = ColorStateList.valueOf(if (active) selectedColor else unselectedColor)
+            btn.setTextColor(if (active) selectedText else unselectedText)
+            btn.strokeColor = ColorStateList.valueOf(if (active) selectedColor else dividerColor)
+        }
+
+        styleTab(binding.btnBooksTab, tab == AdminTab.BOOKS)
+        styleTab(binding.btnOrdersTab, tab == AdminTab.ORDERS)
+        styleTab(binding.btnUsersTab, tab == AdminTab.USERS)
+
+        binding.tvListHeading.setText(
+            when (tab) {
+                AdminTab.BOOKS -> R.string.admin_books
+                AdminTab.ORDERS -> R.string.admin_orders
+                AdminTab.USERS -> R.string.admin_users
+            }
+        )
+        binding.btnAddBook.visibility = if (tab == AdminTab.BOOKS) View.VISIBLE else View.GONE
         binding.tilAdminSearch.hint = getString(
-            if (showUsers) R.string.admin_search_users_hint else R.string.admin_search_hint
+            when (tab) {
+                AdminTab.BOOKS -> R.string.admin_search_hint
+                AdminTab.ORDERS -> R.string.admin_search_orders_hint
+                AdminTab.USERS -> R.string.admin_search_users_hint
+            }
         )
         binding.etAdminSearch.setText("")
         searchQuery = ""
@@ -185,31 +212,136 @@ class AdminDashboardActivity : BaseActivity() {
 
     private fun renderItems() {
         val query = searchQuery.lowercase(Locale.ROOT)
-        if (showingUsers) {
-            val filtered = allUsers.filter {
-                it.fullName.lowercase(Locale.ROOT).contains(query) ||
-                    it.email.lowercase(Locale.ROOT).contains(query) ||
-                    it.phone.lowercase(Locale.ROOT).contains(query)
+        when (currentTab) {
+            AdminTab.BOOKS -> {
+                val filtered = allBooks.filter {
+                    it.title.lowercase(Locale.ROOT).contains(query) ||
+                        it.author.lowercase(Locale.ROOT).contains(query) ||
+                        it.category.lowercase(Locale.ROOT).contains(query)
+                }
+                adapter.submitBooks(filtered)
+                binding.tvAdminEmpty.setText(
+                    if (allBooks.isEmpty()) R.string.admin_no_books else R.string.admin_no_matching_books
+                )
+                binding.tvAdminEmpty.visibility = if (filtered.isEmpty()) View.VISIBLE else View.GONE
+                binding.rvAdminItems.visibility = if (filtered.isEmpty()) View.GONE else View.VISIBLE
             }
-            adapter.submitUsers(filtered)
-            binding.tvAdminEmpty.setText(
-                if (allUsers.isEmpty()) R.string.admin_no_users else R.string.admin_no_matching_users
-            )
-            binding.tvAdminEmpty.visibility = if (filtered.isEmpty()) View.VISIBLE else View.GONE
-            binding.rvAdminItems.visibility = if (filtered.isEmpty()) View.GONE else View.VISIBLE
-        } else {
-            val filtered = allBooks.filter {
-                it.title.lowercase(Locale.ROOT).contains(query) ||
-                    it.author.lowercase(Locale.ROOT).contains(query) ||
-                    it.category.lowercase(Locale.ROOT).contains(query)
+            AdminTab.ORDERS -> {
+                val filtered = allOrders.filter {
+                    it.orderNumber.lowercase(Locale.ROOT).contains(query) ||
+                        it.recipientName.lowercase(Locale.ROOT).contains(query) ||
+                        it.recipientPhone.lowercase(Locale.ROOT).contains(query) ||
+                        it.status.name.lowercase(Locale.ROOT).contains(query) ||
+                        it.deliveryAddress.lowercase(Locale.ROOT).contains(query)
+                }
+                adapter.submitOrders(filtered)
+                binding.tvAdminEmpty.setText(
+                    if (allOrders.isEmpty()) R.string.admin_no_orders else R.string.admin_no_matching_orders
+                )
+                binding.tvAdminEmpty.visibility = if (filtered.isEmpty()) View.VISIBLE else View.GONE
+                binding.rvAdminItems.visibility = if (filtered.isEmpty()) View.GONE else View.VISIBLE
             }
-            adapter.submitBooks(filtered)
-            binding.tvAdminEmpty.setText(
-                if (allBooks.isEmpty()) R.string.admin_no_books else R.string.admin_no_matching_books
-            )
-            binding.tvAdminEmpty.visibility = if (filtered.isEmpty()) View.VISIBLE else View.GONE
-            binding.rvAdminItems.visibility = if (filtered.isEmpty()) View.GONE else View.VISIBLE
+            AdminTab.USERS -> {
+                val filtered = allUsers.filter {
+                    it.fullName.lowercase(Locale.ROOT).contains(query) ||
+                        it.email.lowercase(Locale.ROOT).contains(query) ||
+                        it.phone.lowercase(Locale.ROOT).contains(query)
+                }
+                adapter.submitUsers(filtered)
+                binding.tvAdminEmpty.setText(
+                    if (allUsers.isEmpty()) R.string.admin_no_users else R.string.admin_no_matching_users
+                )
+                binding.tvAdminEmpty.visibility = if (filtered.isEmpty()) View.VISIBLE else View.GONE
+                binding.rvAdminItems.visibility = if (filtered.isEmpty()) View.GONE else View.VISIBLE
+            }
         }
+    }
+
+    private fun showOrderStatusDialog(order: Order) {
+        val statuses = listOf(
+            OrderStatus.PENDING to getString(R.string.lbl_pending),
+            OrderStatus.PROCESSING to "${getString(R.string.lbl_confirmed)} / ${getString(R.string.lbl_processing)}",
+            OrderStatus.SHIPPED to getString(R.string.lbl_shipped),
+            OrderStatus.OUT_FOR_DELIVERY to getString(R.string.lbl_out_for_delivery),
+            OrderStatus.DELIVERED to getString(R.string.lbl_delivered),
+            OrderStatus.CANCELLED to getString(R.string.lbl_cancelled)
+        )
+        val labels = statuses.map { it.second }.toTypedArray()
+        val currentIdx = statuses.indexOfFirst { it.first == order.status }.coerceAtLeast(0)
+
+        MaterialAlertDialogBuilder(this)
+            .setTitle("${getString(R.string.admin_select_order_status)} (${order.orderNumber})")
+            .setSingleChoiceItems(labels, currentIdx) { dialog, which ->
+                val (newStatus, statusLabel) = statuses[which]
+                dialog.dismiss()
+                if (newStatus == order.status) return@setSingleChoiceItems
+
+                lifecycleScope.launch {
+                    val result = BookAppRepository.updateOrderStatus(
+                        context = this@AdminDashboardActivity,
+                        orderId = order.id,
+                        newStatus = newStatus
+                    )
+                    result.onSuccess { updatedOrder ->
+                        val sentViaApi = if (updatedOrder.recipientPhone.isNotBlank()) {
+                            WhatsAppService.sendOrderStatusUpdate(
+                                phone = updatedOrder.recipientPhone,
+                                orderNumber = updatedOrder.orderNumber,
+                                recipientName = updatedOrder.recipientName,
+                                newStatus = newStatus,
+                                totalTnd = updatedOrder.totalAmount,
+                                deliveryAddress = updatedOrder.deliveryAddress
+                            )
+                        } else {
+                            false
+                        }
+                        if (!sentViaApi && updatedOrder.recipientPhone.isNotBlank()) {
+                            WhatsAppService.openWhatsAppStatusIntent(
+                                context = this@AdminDashboardActivity,
+                                phone = updatedOrder.recipientPhone,
+                                orderNumber = updatedOrder.orderNumber,
+                                recipientName = updatedOrder.recipientName,
+                                newStatus = newStatus,
+                                totalTnd = updatedOrder.totalAmount,
+                                deliveryAddress = updatedOrder.deliveryAddress
+                            )
+                        }
+                        val msgRes = if (sentViaApi) {
+                            R.string.admin_order_whatsapp_sent
+                        } else {
+                            R.string.admin_order_status_updated
+                        }
+                        Snackbar.make(
+                            binding.root,
+                            getString(msgRes, updatedOrder.orderNumber, statusLabel),
+                            Snackbar.LENGTH_SHORT
+                        ).show()
+                    }.onFailure {
+                        Snackbar.make(binding.root, R.string.admin_action_failed, Snackbar.LENGTH_SHORT).show()
+                    }
+                }
+            }
+            .setNegativeButton(R.string.lbl_cancel, null)
+            .show()
+    }
+
+    private fun confirmDeleteOrder(order: Order) {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.admin_delete_order_title)
+            .setMessage(getString(R.string.admin_delete_order_message, order.orderNumber))
+            .setNegativeButton(R.string.lbl_cancel, null)
+            .setPositiveButton(R.string.lbl_delete) { _, _ ->
+                lifecycleScope.launch {
+                    BookAppRepository.deleteOrder(this@AdminDashboardActivity, order.id)
+                        .onSuccess {
+                            Snackbar.make(binding.root, R.string.admin_order_deleted, Snackbar.LENGTH_SHORT).show()
+                        }
+                        .onFailure {
+                            Snackbar.make(binding.root, R.string.admin_action_failed, Snackbar.LENGTH_SHORT).show()
+                        }
+                }
+            }
+            .show()
     }
 
     private fun showBookEditor(book: Book?) {

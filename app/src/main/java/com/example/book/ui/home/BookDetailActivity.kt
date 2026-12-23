@@ -13,6 +13,7 @@ import com.example.book.ui.base.BaseActivity
 import com.example.book.util.AppFeedback
 import com.example.book.util.CartNotificationHelper
 import com.example.book.util.SessionManager
+import com.example.book.util.setStockAvailability
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.launch
 
@@ -41,7 +42,9 @@ class BookDetailActivity : BaseActivity() {
             category = intent.getStringExtra(EXTRA_BOOK_CATEGORY) ?: getString(R.string.cat_all),
             pages = intent.getIntExtra(EXTRA_BOOK_PAGES, 0),
             language = intent.getStringExtra(EXTRA_BOOK_LANG) ?: "FR",
-            rating = intent.getFloatExtra(EXTRA_BOOK_RATING, 4.5f)
+            rating = intent.getFloatExtra(EXTRA_BOOK_RATING, 4.5f),
+            stockQuantity = intent.getIntExtra(EXTRA_BOOK_STOCK_QUANTITY, 0),
+            inStock = intent.getIntExtra(EXTRA_BOOK_STOCK_QUANTITY, 0) > 0
         )
 
         bindBook(book)
@@ -49,6 +52,8 @@ class BookDetailActivity : BaseActivity() {
     }
 
     private fun bindBook(book: Book) {
+        binding.btnAddToCart.setStockAvailability(book.stockQuantity)
+        binding.btnBuyNow.setStockAvailability(book.stockQuantity, R.string.lbl_buy_now)
         binding.toolbar.title = book.title
         binding.tvTitle.text = book.title
         binding.tvAuthor.text = book.author
@@ -193,5 +198,6 @@ class BookDetailActivity : BaseActivity() {
         const val EXTRA_BOOK_PAGES = "extra_book_pages"
         const val EXTRA_BOOK_LANG = "extra_book_lang"
         const val EXTRA_BOOK_RATING = "extra_book_rating"
+        const val EXTRA_BOOK_STOCK_QUANTITY = "extra_book_stock_quantity"
     }
 }

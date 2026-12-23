@@ -10,8 +10,10 @@ import org.junit.Test
 class BookInventoryTest {
 
     @Test
-    fun existingCatalogStartsWithZeroStock() {
-        assertTrue(BookCatalogSource.INITIAL_BOOKS.all { it.stockQuantity == 0 && !it.inStock })
+    fun seededCatalogGetsRandomStockWithinTheConfiguredRange() {
+        assertTrue(BookCatalogSource.INITIAL_BOOKS.all {
+            it.stockQuantity in 1..50 && it.inStock
+        })
     }
 
     @Test

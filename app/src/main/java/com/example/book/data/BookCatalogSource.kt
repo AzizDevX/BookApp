@@ -4,6 +4,7 @@ import com.example.book.data.local.OrderEntity
 import com.example.book.data.local.OrderItemEntity
 import com.example.book.model.Book
 import com.example.book.model.OrderStatus
+import kotlin.random.Random
 
 /**
  * Static fallback catalog & sample orders used until the Admin Dashboard backend API is connected.
@@ -117,7 +118,10 @@ object BookCatalogSource {
             rating = 4.7f,
             stockQuantity = 0
         )
-    )
+    ).map { book ->
+        val stock = Random.nextInt(from = 1, until = 51)
+        book.copy(stockQuantity = stock, inStock = true)
+    }
 
     fun createSampleOrders(userId: String, recipientName: String, recipientPhone: String): List<OrderEntity> {
         val now = System.currentTimeMillis()

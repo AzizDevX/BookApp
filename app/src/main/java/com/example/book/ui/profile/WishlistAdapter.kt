@@ -10,6 +10,7 @@ import com.example.book.R
 import com.example.book.databinding.ItemWishlistBinding
 import com.example.book.model.Book
 import com.example.book.util.CartNotificationHelper
+import com.example.book.util.setStockAvailability
 
 class WishlistAdapter(
     private val onBookClick: (Book) -> Unit,
@@ -52,6 +53,7 @@ class WishlistAdapter(
             }
 
             binding.root.setOnClickListener { onBookClick(book) }
+            binding.btnMoveToCart.setStockAvailability(book.stockQuantity)
             binding.btnMoveToCart.setOnClickListener { onAddToCartClick(book) }
             binding.btnRemoveWishlist.setOnClickListener { onRemoveClick(book) }
         }

@@ -17,6 +17,7 @@ import com.example.book.model.Book
 import com.example.book.util.AppFeedback
 import com.example.book.util.CartNotificationHelper
 import com.example.book.util.SessionManager
+import com.example.book.util.setStockAvailability
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.launch
 
@@ -56,7 +57,9 @@ class BookDetailFragment : Fragment() {
             category = args.getString(BookDetailActivity.EXTRA_BOOK_CATEGORY) ?: getString(R.string.cat_all),
             pages = args.getInt(BookDetailActivity.EXTRA_BOOK_PAGES, 0),
             language = args.getString(BookDetailActivity.EXTRA_BOOK_LANG) ?: "FR",
-            rating = args.getFloat(BookDetailActivity.EXTRA_BOOK_RATING, 4.5f)
+            rating = args.getFloat(BookDetailActivity.EXTRA_BOOK_RATING, 4.5f),
+            stockQuantity = args.getInt(BookDetailActivity.EXTRA_BOOK_STOCK_QUANTITY, 0),
+            inStock = args.getInt(BookDetailActivity.EXTRA_BOOK_STOCK_QUANTITY, 0) > 0
         )
 
         bindBook(book)
@@ -64,6 +67,8 @@ class BookDetailFragment : Fragment() {
     }
 
     private fun bindBook(book: Book) {
+        binding.btnAddToCart.setStockAvailability(book.stockQuantity)
+        binding.btnBuyNow.setStockAvailability(book.stockQuantity, R.string.lbl_buy_now)
         binding.toolbar.title = book.title
         binding.tvTitle.text = book.title
         binding.tvAuthor.text = book.author

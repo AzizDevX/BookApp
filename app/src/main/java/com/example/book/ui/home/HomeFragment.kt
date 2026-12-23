@@ -22,6 +22,7 @@ import com.example.book.ui.profile.NotificationsActivity
 import com.example.book.util.CartNotificationHelper
 import com.example.book.util.ScrollAnimationHelper
 import com.example.book.util.SessionManager
+import com.example.book.util.setStockAvailability
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.launch
 
@@ -159,6 +160,7 @@ class HomeFragment : Fragment() {
             )
             loadCover(first.coverUrl, binding.ivFeaturedCover1)
             binding.cardFeatured1.setOnClickListener { openBookDetail(first) }
+            binding.btnAddToCartFeatured1.setStockAvailability(first.stockQuantity)
             binding.btnAddToCartFeatured1.setOnClickListener { addToCartWithNotification(first) }
         } else {
             binding.cardFeatured1.visibility = View.GONE
@@ -174,6 +176,7 @@ class HomeFragment : Fragment() {
             )
             loadCover(second.coverUrl, binding.ivFeaturedCover2)
             binding.cardFeatured2.setOnClickListener { openBookDetail(second) }
+            binding.btnAddToCartFeatured2.setStockAvailability(second.stockQuantity)
             binding.btnAddToCartFeatured2.setOnClickListener { addToCartWithNotification(second) }
         } else {
             binding.cardFeatured2.visibility = View.GONE
@@ -227,6 +230,7 @@ class HomeFragment : Fragment() {
             putInt(BookDetailActivity.EXTRA_BOOK_PAGES, book.pages)
             putString(BookDetailActivity.EXTRA_BOOK_LANG, book.language)
             putFloat(BookDetailActivity.EXTRA_BOOK_RATING, book.rating)
+            putInt(BookDetailActivity.EXTRA_BOOK_STOCK_QUANTITY, book.stockQuantity)
         }
         findNavController().navigate(R.id.nav_book_detail, bundle)
     }

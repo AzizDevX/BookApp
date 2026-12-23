@@ -71,11 +71,6 @@ class OrdersAdapter(
                 R.color.colorStatusShipped,
                 R.color.colorStatusShippedBg
             )
-            OrderStatus.OUT_FOR_DELIVERY -> Triple(
-                ctx.getString(R.string.lbl_out_for_delivery),
-                R.color.colorStatusShipped,
-                R.color.colorStatusShippedBg
-            )
             OrderStatus.DELIVERED -> Triple(
                 ctx.getString(R.string.lbl_delivered),
                 R.color.colorStatusDelivered,
@@ -97,7 +92,7 @@ class OrdersAdapter(
         val stepLevel = when (order.status) {
             OrderStatus.PENDING -> 1
             OrderStatus.PROCESSING -> 2
-            OrderStatus.SHIPPED, OrderStatus.OUT_FOR_DELIVERY -> 3
+            OrderStatus.SHIPPED -> 3
             OrderStatus.DELIVERED -> 4
             OrderStatus.CANCELLED -> 0
         }

@@ -46,9 +46,8 @@ data class CartItem(
 
 enum class OrderStatus {
     PENDING,          // En attente
-    PROCESSING,       // En préparation
+    PROCESSING,       // En préparation / Confirmée
     SHIPPED,          // Expédiée
-    OUT_FOR_DELIVERY, // En cours de livraison
     DELIVERED,        // Livrée (admin marks as delivered -> synchronized)
     CANCELLED         // Annulée
 }

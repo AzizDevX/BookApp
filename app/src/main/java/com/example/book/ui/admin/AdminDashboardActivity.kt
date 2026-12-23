@@ -262,7 +262,6 @@ class AdminDashboardActivity : BaseActivity() {
             OrderStatus.PENDING to getString(R.string.lbl_pending),
             OrderStatus.PROCESSING to "${getString(R.string.lbl_confirmed)} / ${getString(R.string.lbl_processing)}",
             OrderStatus.SHIPPED to getString(R.string.lbl_shipped),
-            OrderStatus.OUT_FOR_DELIVERY to getString(R.string.lbl_out_for_delivery),
             OrderStatus.DELIVERED to getString(R.string.lbl_delivered),
             OrderStatus.CANCELLED to getString(R.string.lbl_cancelled)
         )
@@ -283,7 +282,7 @@ class AdminDashboardActivity : BaseActivity() {
                         newStatus = newStatus
                     )
                     result.onSuccess { updatedOrder ->
-                        val sentViaApi = if (updatedOrder.recipientPhone.isNotBlank()) {
+                        val waResult = if (updatedOrder.recipientPhone.isNotBlank()) {
                             WhatsAppService.sendOrderStatusUpdate(
                                 phone = updatedOrder.recipientPhone,
                                 orderNumber = updatedOrder.orderNumber,
@@ -293,9 +292,12 @@ class AdminDashboardActivity : BaseActivity() {
                                 deliveryAddress = updatedOrder.deliveryAddress
                             )
                         } else {
-                            false
+                            WhatsAppService.WhatsAppResult(false)
                         }
-                        if (!sentViaApi && updatedOrder.recipientPhone.isNotBlank()) {
+                        if (!waResult.sentOverApi &&
+                            !WhatsAppService.isCloudApiConfigured() &&
+                            updatedOrder.recipientPhone.isNotBlank()
+                        ) {
                             WhatsAppService.openWhatsAppStatusIntent(
                                 context = this@AdminDashboardActivity,
                                 phone = updatedOrder.recipientPhone,
@@ -306,16 +308,15 @@ class AdminDashboardActivity : BaseActivity() {
                                 deliveryAddress = updatedOrder.deliveryAddress
                             )
                         }
-                        val msgRes = if (sentViaApi) {
-                            R.string.admin_order_whatsapp_sent
-                        } else {
-                            R.string.admin_order_status_updated
+                        val statusMsg = when {
+                            waResult.sentOverApi ->
+                                getString(R.string.admin_order_whatsapp_sent, updatedOrder.orderNumber, statusLabel)
+                            !waResult.errorDetail.isNullOrBlank() ->
+                                "${getString(R.string.admin_order_status_updated, updatedOrder.orderNumber, statusLabel)} (${waResult.errorDetail})"
+                            else ->
+                                getString(R.string.admin_order_status_updated, updatedOrder.orderNumber, statusLabel)
                         }
-                        Snackbar.make(
-                            binding.root,
-                            getString(msgRes, updatedOrder.orderNumber, statusLabel),
-                            Snackbar.LENGTH_SHORT
-                        ).show()
+                        Snackbar.make(binding.root, statusMsg, Snackbar.LENGTH_LONG).show()
                     }.onFailure {
                         Snackbar.make(binding.root, R.string.admin_action_failed, Snackbar.LENGTH_SHORT).show()
                     }

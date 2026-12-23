@@ -215,14 +215,14 @@ class CheckoutActivity : BaseActivity() {
             binding.btnPlaceOrder.isEnabled = true
 
             result.onSuccess { order ->
-                val sentViaApi = WhatsAppService.sendOrderConfirmation(
+                val waResult = WhatsAppService.sendOrderConfirmation(
                     phone = addr.phone,
                     orderNumber = order.orderNumber,
                     recipientName = addr.fullName,
                     totalTnd = total,
                     deliveryAddress = addr.formattedSummary()
                 )
-                if (!sentViaApi) {
+                if (!waResult.sentOverApi && !WhatsAppService.isCloudApiConfigured()) {
                     WhatsAppService.openWhatsAppChatIntent(
                         context = this@CheckoutActivity,
                         phone = addr.phone,

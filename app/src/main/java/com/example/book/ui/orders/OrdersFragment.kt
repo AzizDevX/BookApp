@@ -107,8 +107,7 @@ class OrdersFragment : Fragment() {
             1 -> allOrders.filter {
                 it.status == OrderStatus.PENDING ||
                     it.status == OrderStatus.PROCESSING ||
-                    it.status == OrderStatus.SHIPPED ||
-                    it.status == OrderStatus.OUT_FOR_DELIVERY
+                    it.status == OrderStatus.SHIPPED
             }
             2 -> allOrders.filter { it.status == OrderStatus.DELIVERED }
             3 -> allOrders.filter { it.status == OrderStatus.CANCELLED }

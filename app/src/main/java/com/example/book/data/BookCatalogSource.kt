@@ -1,6 +1,7 @@
 package com.example.book.data
 
 import com.example.book.data.local.OrderEntity
+import com.example.book.data.local.OrderItemEntity
 import com.example.book.model.Book
 import com.example.book.model.OrderStatus
 
@@ -140,7 +141,7 @@ object BookCatalogSource {
                 id = "ord_${userId}_2",
                 orderNumber = "#BK-2026-002",
                 userId = userId,
-                totalAmount = 56.50,
+                totalAmount = 63.50,
                 deliveryFee = 7.0,
                 status = OrderStatus.DELIVERED.name,
                 deliveryAddress = "Rue de la Plage, Sousse, Tunisia",
@@ -148,6 +149,41 @@ object BookCatalogSource {
                 recipientPhone = safePhone,
                 paymentMethod = "CASH_ON_DELIVERY",
                 createdAt = now - 432_000_000L
+            )
+        )
+    }
+
+    fun createSampleOrderItems(userId: String): List<OrderItemEntity> {
+        val cleanCode = INITIAL_BOOKS[0]
+        val alchemist = INITIAL_BOOKS[1]
+        val petitPrince = INITIAL_BOOKS[3]
+        return listOf(
+            OrderItemEntity(
+                orderId = "ord_${userId}_1",
+                bookId = cleanCode.id,
+                title = cleanCode.title,
+                author = cleanCode.author,
+                category = cleanCode.category,
+                unitPrice = cleanCode.price,
+                quantity = 1
+            ),
+            OrderItemEntity(
+                orderId = "ord_${userId}_2",
+                bookId = alchemist.id,
+                title = alchemist.title,
+                author = alchemist.author,
+                category = alchemist.category,
+                unitPrice = alchemist.price,
+                quantity = 1
+            ),
+            OrderItemEntity(
+                orderId = "ord_${userId}_2",
+                bookId = petitPrince.id,
+                title = petitPrince.title,
+                author = petitPrince.author,
+                category = petitPrince.category,
+                unitPrice = petitPrince.price,
+                quantity = 1
             )
         )
     }

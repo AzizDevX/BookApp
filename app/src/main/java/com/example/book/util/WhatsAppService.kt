@@ -22,6 +22,11 @@ import java.util.concurrent.TimeUnit
  */
 object WhatsAppService {
 
+    data class WhatsAppResult(
+        val sentOverApi: Boolean,
+        val errorDetail: String? = null
+    )
+
     private const val TAG = "WhatsAppService"
 
     private val httpClient by lazy {
@@ -60,7 +65,6 @@ object WhatsAppService {
             OrderStatus.PENDING -> "Pending"
             OrderStatus.PROCESSING -> "Confirmed & Preparing"
             OrderStatus.SHIPPED -> "Shipped"
-            OrderStatus.OUT_FOR_DELIVERY -> "Out for Delivery"
             OrderStatus.DELIVERED -> "Delivered"
             OrderStatus.CANCELLED -> "Cancelled"
         }
@@ -88,7 +92,7 @@ object WhatsAppService {
         recipientName: String,
         totalTnd: Double,
         deliveryAddress: String
-    ): Boolean {
+    ): WhatsAppResult {
         val bodyText = buildOrderMessage(orderNumber, recipientName, totalTnd, deliveryAddress)
         return sendCloudMessage(phone, bodyText)
     }
@@ -100,7 +104,7 @@ object WhatsAppService {
         newStatus: OrderStatus,
         totalTnd: Double,
         deliveryAddress: String
-    ): Boolean {
+    ): WhatsAppResult {
         val bodyText = buildOrderStatusMessage(
             orderNumber = orderNumber,
             recipientName = recipientName,
@@ -114,11 +118,15 @@ object WhatsAppService {
     private suspend fun sendCloudMessage(
         phone: String,
         bodyText: String
-    ): Boolean = withContext(Dispatchers.IO) {
-        if (!isCloudApiConfigured()) return@withContext false
+    ): WhatsAppResult = withContext(Dispatchers.IO) {
+        if (!isCloudApiConfigured()) {
+            return@withContext WhatsAppResult(false, "WhatsApp Cloud API not configured")
+        }
 
         val cleanPhone = normalizePhone(phone)
-        if (cleanPhone.isBlank()) return@withContext false
+        if (cleanPhone.isBlank()) {
+            return@withContext WhatsAppResult(false, "Missing recipient phone number")
+        }
 
         return@withContext try {
             val payload = JSONObject().apply {
@@ -136,7 +144,7 @@ object WhatsAppService {
 
             httpClient.newCall(request).execute().use { response ->
                 if (response.isSuccessful) {
-                    return@withContext true
+                    return@withContext WhatsAppResult(true)
                 }
                 val errBody = response.body?.string().orEmpty()
                 Log.w(TAG, "WhatsApp text error ${response.code}: $errBody")
@@ -162,15 +170,22 @@ object WhatsAppService {
                     .build()
 
                 httpClient.newCall(templateReq).execute().use { tplResp ->
-                    if (!tplResp.isSuccessful) {
-                        Log.w(TAG, "WhatsApp template error ${tplResp.code}: ${tplResp.body?.string()}")
+                    val tplErr = if (tplResp.isSuccessful) null else tplResp.body?.string().orEmpty()
+                    if (tplErr != null) {
+                        Log.w(TAG, "WhatsApp template error ${tplResp.code}: $tplErr")
                     }
-                    tplResp.isSuccessful
+                    val friendlyErr = when {
+                        tplResp.isSuccessful -> null
+                        tplResp.code == 401 || errBody.contains("\"code\":190") ->
+                            "WhatsApp token expired (code 190). Refresh WHATSAPP_TOKEN."
+                        else -> "WhatsApp API error (${tplResp.code})"
+                    }
+                    WhatsAppResult(tplResp.isSuccessful, friendlyErr)
                 }
             }
         } catch (e: Exception) {
             Log.e(TAG, "WhatsApp Cloud API failed", e)
-            false
+            WhatsAppResult(false, e.localizedMessage)
         }
     }
 

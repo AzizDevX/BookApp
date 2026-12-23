@@ -140,11 +140,6 @@ class AdminDashboardAdapter(
                 R.color.colorStatusShipped,
                 R.color.colorStatusShippedBg
             )
-            OrderStatus.OUT_FOR_DELIVERY -> Triple(
-                ctx.getString(R.string.lbl_out_for_delivery),
-                R.color.colorStatusShipped,
-                R.color.colorStatusShippedBg
-            )
             OrderStatus.DELIVERED -> Triple(
                 ctx.getString(R.string.lbl_delivered),
                 R.color.colorStatusDelivered,

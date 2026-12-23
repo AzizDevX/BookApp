@@ -84,17 +84,19 @@ class OrderDetailActivity : BaseActivity() {
             etaDate
         }
 
-        // Status timeline highlight
+        // Dynamic 5-step status timeline highlight
         val doneColor = ContextCompat.getColor(this, R.color.colorStatusDelivered)
         val currentColor = ContextCompat.getColor(this, R.color.colorPrimary)
         val pendingColor = ContextCompat.getColor(this, R.color.colorDivider)
+        val cancelledColor = ContextCompat.getColor(this, R.color.colorStatusCancelled)
+        val primaryTextColor = ContextCompat.getColor(this, R.color.colorTextPrimary)
+        val secondaryTextColor = ContextCompat.getColor(this, R.color.colorTextSecondary)
 
         val level = when (order.status) {
             OrderStatus.PENDING -> 1
             OrderStatus.PROCESSING -> 2
             OrderStatus.SHIPPED -> 3
-            OrderStatus.OUT_FOR_DELIVERY -> 4
-            OrderStatus.DELIVERED -> 5
+            OrderStatus.DELIVERED -> 4
             OrderStatus.CANCELLED -> 0
         }
 
@@ -104,12 +106,54 @@ class OrderDetailActivity : BaseActivity() {
             getString(R.string.lbl_order_status)
         }
 
-        binding.ivStepPending.setColorFilter(if (level >= 1) doneColor else pendingColor)
-        binding.lineAfterPending.setBackgroundColor(if (level >= 2) doneColor else pendingColor)
-        binding.ivStepProcessing.setColorFilter(if (level >= 2) doneColor else pendingColor)
-        binding.lineAfterProcessing.setBackgroundColor(if (level >= 3) doneColor else pendingColor)
-        binding.ivStepShipped.setColorFilter(if (level >= 3) currentColor else pendingColor)
-        binding.lineAfterShipped.setBackgroundColor(if (level >= 4) doneColor else pendingColor)
+        fun bindTimelineStep(
+            stepIndex: Int,
+            icon: android.widget.ImageView,
+            label: android.widget.TextView,
+            dateView: android.widget.TextView,
+            lineAfter: android.view.View?
+        ) {
+            when {
+                order.status == OrderStatus.CANCELLED -> {
+                    icon.setImageResource(if (stepIndex == 1) R.drawable.ic_close else R.drawable.ic_step_pending)
+                    icon.setColorFilter(if (stepIndex == 1) cancelledColor else pendingColor)
+                    label.setTextColor(if (stepIndex == 1) cancelledColor else secondaryTextColor)
+                    dateView.text = if (stepIndex == 1) orderDate else "—"
+                    dateView.setTextColor(secondaryTextColor)
+                    lineAfter?.setBackgroundColor(pendingColor)
+                }
+                level > stepIndex || (level == 4 && stepIndex == 4) -> {
+                    icon.setImageResource(R.drawable.ic_step_done)
+                    icon.setColorFilter(doneColor)
+                    label.setTextColor(doneColor)
+                    dateView.text = orderDate
+                    dateView.setTextColor(secondaryTextColor)
+                    lineAfter?.setBackgroundColor(doneColor)
+                }
+                level == stepIndex -> {
+                    icon.setImageResource(R.drawable.ic_step_current)
+                    icon.setColorFilter(currentColor)
+                    label.setTextColor(currentColor)
+                    dateView.text = orderDate
+                    dateView.setTextColor(primaryTextColor)
+                    lineAfter?.setBackgroundColor(pendingColor)
+                }
+                else -> {
+                    icon.setImageResource(R.drawable.ic_step_pending)
+                    icon.setColorFilter(pendingColor)
+                    label.setTextColor(secondaryTextColor)
+                    dateView.text = "—"
+                    dateView.setTextColor(secondaryTextColor)
+                    lineAfter?.setBackgroundColor(pendingColor)
+                }
+            }
+        }
+
+        binding.tvStepProcessingLabel.text = getString(R.string.lbl_confirmed)
+        bindTimelineStep(1, binding.ivStepPending, binding.tvStepPendingLabel, binding.tvStepPendingDate, binding.lineAfterPending)
+        bindTimelineStep(2, binding.ivStepProcessing, binding.tvStepProcessingLabel, binding.tvStepProcessingDate, binding.lineAfterProcessing)
+        bindTimelineStep(3, binding.ivStepShipped, binding.tvStepShippedLabel, binding.tvStepShippedDate, binding.lineAfterShipped)
+        bindTimelineStep(4, binding.ivStepDelivered, binding.tvStepDeliveredLabel, binding.tvStepDeliveredDate, null)
 
         // Price summary in TND
         val subtotal = (order.totalAmount - order.deliveryFee).coerceAtLeast(0.0)

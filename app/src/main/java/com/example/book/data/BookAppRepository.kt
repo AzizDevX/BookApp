@@ -493,13 +493,43 @@ object BookAppRepository {
         if (dao.countOrdersForUser(userId) == 0) {
             BookCatalogSource.createSampleOrders(userId, recipientName, recipientPhone)
                 .forEach { dao.insertOrder(it) }
+            dao.insertOrderItems(BookCatalogSource.createSampleOrderItems(userId))
+        } else {
+            // Backfill item details for existing sample orders created before order_items existed
+            val sampleItems = BookCatalogSource.createSampleOrderItems(userId).groupBy { it.orderId }
+            sampleItems.forEach { (orderId, items) ->
+                if (dao.getOrderById(orderId) != null && dao.getOrderItems(orderId).isEmpty()) {
+                    dao.insertOrderItems(items)
+                }
+            }
         }
     }
 
     suspend fun getOrderById(context: Context, orderId: String): Order? = withContext(Dispatchers.IO) {
-        val dao = db(context).orderDao()
+        val database = db(context)
+        val dao = database.orderDao()
+        val bookDao = database.bookDao()
         val order = dao.getOrderById(orderId) ?: return@withContext null
-        order.toModel().copy(items = dao.getOrderItems(orderId).map { it.toCartItem() })
+        var items = dao.getOrderItems(orderId).map { entity ->
+            val cartItem = entity.toCartItem()
+            val cover = bookDao.getBookById(entity.bookId)?.coverUrl.orEmpty()
+            if (cover.isNotBlank()) cartItem.copy(book = cartItem.book.copy(coverUrl = cover)) else cartItem
+        }
+        if (items.isEmpty()) {
+            // Fallback for older orders created prior to order_items table
+            val fallbackBook = BookCatalogSource.INITIAL_BOOKS.first()
+            val estimatedSubtotal = (order.totalAmount - order.deliveryFee).coerceAtLeast(fallbackBook.price)
+            items = listOf(
+                CartItem(
+                    book = fallbackBook.copy(
+                        title = "${fallbackBook.title} (${order.orderNumber})",
+                        price = estimatedSubtotal
+                    ),
+                    quantity = 1
+                )
+            )
+        }
+        order.toModel().copy(items = items)
     }
 
     suspend fun cancelOrder(

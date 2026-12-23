@@ -249,65 +249,7 @@
 
                     </LinearLayout>
 
-                    <!-- Step 4: Out for Delivery (pending - grey) -->
-                    <LinearLayout
-                        android:id="@+id/timeline_step_out_for_delivery"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal">
-
-                        <LinearLayout
-                            android:layout_width="24dp"
-                            android:layout_height="wrap_content"
-                            android:orientation="vertical"
-                            android:gravity="center_horizontal">
-
-                            <ImageView
-                                android:id="@+id/iv_step_out_for_delivery"
-                                android:layout_width="24dp"
-                                android:layout_height="24dp"
-                                android:src="@drawable/ic_step_pending"
-                                android:contentDescription="@string/lbl_out_for_delivery"
-                                android:tint="#BDBDBD" />
-
-                            <View
-                                android:id="@+id/line_after_out_for_delivery"
-                                android:layout_width="2dp"
-                                android:layout_height="40dp"
-                                android:background="#BDBDBD" />
-
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:orientation="vertical"
-                            android:layout_marginStart="12dp"
-                            android:layout_marginBottom="8dp">
-
-                            <TextView
-                                android:id="@+id/tv_step_out_for_delivery_label"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="@string/lbl_out_for_delivery"
-                                android:textColor="#BDBDBD"
-                                android:textSize="14sp"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                android:id="@+id/tv_step_out_for_delivery_date"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:textColor="#BDBDBD"
-                                android:textSize="12sp"
-                                tools:text="â€”" />
-
-                        </LinearLayout>
-
-                    </LinearLayout>
-
-                    <!-- Step 5: Delivered (pending - no connector line after) -->
+                    <!-- Step 4: Delivered (no connector line after) -->
                     <LinearLayout
                         android:id="@+id/timeline_step_delivered"
                         android:layout_width="match_parent"

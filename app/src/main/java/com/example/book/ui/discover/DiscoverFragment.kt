@@ -225,6 +225,7 @@ class DiscoverFragment : Fragment() {
             putInt(BookDetailActivity.EXTRA_BOOK_PAGES, book.pages)
             putString(BookDetailActivity.EXTRA_BOOK_LANG, book.language)
             putFloat(BookDetailActivity.EXTRA_BOOK_RATING, book.rating)
+            putInt(BookDetailActivity.EXTRA_BOOK_STOCK_QUANTITY, book.stockQuantity)
         }
         findNavController().navigate(R.id.nav_book_detail, bundle)
     }

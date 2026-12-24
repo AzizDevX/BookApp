@@ -118,6 +118,7 @@ class WishlistActivity : BaseActivity() {
             putExtra(BookDetailActivity.EXTRA_BOOK_PAGES, book.pages)
             putExtra(BookDetailActivity.EXTRA_BOOK_LANG, book.language)
             putExtra(BookDetailActivity.EXTRA_BOOK_RATING, book.rating)
+            putExtra(BookDetailActivity.EXTRA_BOOK_STOCK_QUANTITY, book.stockQuantity)
         }
         startActivity(intent)
     }

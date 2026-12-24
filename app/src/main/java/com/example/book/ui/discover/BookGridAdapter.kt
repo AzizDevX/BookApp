@@ -8,6 +8,7 @@ import com.example.book.R
 import com.example.book.databinding.ItemBookGridBinding
 import com.example.book.model.Book
 import com.example.book.util.CartNotificationHelper
+import com.example.book.util.setStockAvailability
 
 class BookGridAdapter(
     private val onBookClick: (Book) -> Unit,
@@ -70,6 +71,7 @@ class BookGridAdapter(
         holder.binding.btnFavorite.alpha = if (isFav) 1.0f else 0.45f
 
         holder.binding.root.setOnClickListener { onBookClick(book) }
+        holder.binding.btnAddToCart.setStockAvailability(book.stockQuantity)
         holder.binding.btnAddToCart.setOnClickListener { onAddToCartClick(book) }
         holder.binding.btnFavorite.setOnClickListener { onFavoriteClick(book) }
     }

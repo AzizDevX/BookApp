@@ -111,11 +111,38 @@ class SessionManager(context: Context) {
         return user
     }
 
+    fun isAdminBiometricEnabled(): Boolean = prefs.getBoolean(KEY_ADMIN_BIOMETRIC_ENABLED, false)
+
+    fun setAdminBiometricEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_ADMIN_BIOMETRIC_ENABLED, enabled).apply()
+    }
+
     fun logout() {
         prefs.edit()
             .putBoolean(KEY_IS_LOGGED_IN, false)
             .putBoolean(KEY_IS_ADMIN, false)
             .apply()
+    }
+
+    fun clearSessionOnAccountDeleted() {
+        prefs.edit().apply {
+            remove(KEY_IS_LOGGED_IN)
+            remove(KEY_IS_ADMIN)
+            remove(KEY_USER_ID)
+            remove(KEY_FULL_NAME)
+            remove(KEY_EMAIL)
+            remove(KEY_PHONE)
+            remove(KEY_PROFILE_IMAGE)
+            remove(KEY_PROFILE_PUBLIC_ID)
+            remove(KEY_PROFILE_DELETE_TOKEN)
+            remove(KEY_GENDER)
+            remove(KEY_DOB)
+            remove(KEY_GOOGLE_LINKED)
+            remove(KEY_BIOMETRIC_ENABLED)
+            remove(KEY_BIO_LINKED_USER_ID)
+            remove(KEY_BIO_LINKED_EMAIL)
+            apply()
+        }
     }
 
     companion object {
@@ -135,5 +162,6 @@ class SessionManager(context: Context) {
         private const val KEY_BIOMETRIC_ENABLED = "biometric_enabled"
         private const val KEY_BIO_LINKED_USER_ID = "bio_linked_user_id"
         private const val KEY_BIO_LINKED_EMAIL = "bio_linked_email"
+        private const val KEY_ADMIN_BIOMETRIC_ENABLED = "admin_biometric_enabled"
     }
 }

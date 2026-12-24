@@ -75,7 +75,7 @@
     <string name="admin_delete_order_message">Supprimer définitivement la commande %1$s ? Cette action est irréversible.</string>
     <string name="admin_order_deleted">Commande supprimée</string>
     <string name="admin_order_status_updated">Commande %1$s → %2$s</string>
-    <string name="admin_order_whatsapp_sent">Commande %1$s → %2$s • WhatsApp envoyé</string>
+    <string name="admin_order_whatsapp_sent">Commande %1$s → %2$s • WhatsApp envoyé à %3$s</string>
     <string name="lbl_confirmed">Confirmée</string>
     <string name="admin_sales_statistics">Statistiques des ventes</string>
     <string name="admin_sales_statistics_subtitle">Consultez les ventes d’un livre ou d’une catégorie précise.</string>
@@ -235,6 +235,11 @@
     <string name="lbl_about_app">À propos</string>
     <string name="lbl_privacy_policy">Politique de confidentialité</string>
     <string name="btn_logout">Se déconnecter</string>
+    <string name="title_delete_account">Supprimer le compte</string>
+    <string name="msg_delete_account_confirm">Êtes-vous sûr de vouloir supprimer votre compte ? Toutes vos données de profil, commandes, adresses, panier et favoris seront définitivement supprimés. Cette action est irréversible.</string>
+    <string name="btn_delete_confirm">Supprimer</string>
+    <string name="msg_account_deleted">Votre compte et toutes vos données ont été supprimés.</string>
+    <string name="err_delete_account">Impossible de supprimer le compte. Veuillez réessayer.</string>
     <string name="lbl_orders_count">Commandes</string>
     <string name="lbl_wishlist_count">Favoris</string>
     <string name="lbl_reviews_count">Avis</string>
@@ -373,6 +378,8 @@
     <string name="msg_biometric_unlinked">Connexion Face ID désactivée</string>
     <string name="msg_biometric_enable_in_settings">Activez Face ID dans Profil → Paramètres après connexion</string>
     <string name="msg_no_biometric_account">Aucun compte n\'est lié à Face ID sur cet appareil. Connectez-vous d\'abord, puis activez-le dans les Paramètres.</string>
+    <string name="msg_no_account_on_device">Aucun compte trouvé sur cet appareil. Veuillez d\'abord vous inscrire ou vous connecter.</string>
+    <string name="msg_biometric_one_account_only">Un seul compte peut être lié à Face ID sur cet appareil (actuellement lié à %1$s). Désactivez Face ID sur ce compte d\'abord.</string>
     <string name="lbl_choose_biometric_account">Choisir le compte pour Face ID</string>
     <string name="lbl_help_msg">Besoin d\'aide pour vos commandes ou votre compte ? Contactez notre support en Tunisie à support@bookapp.tn</string>
     <string name="lbl_ok">OK</string>

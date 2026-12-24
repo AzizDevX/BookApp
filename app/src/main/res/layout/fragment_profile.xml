@@ -571,6 +571,7 @@
                 android:layout_height="52dp"
                 android:layout_marginHorizontal="16dp"
                 android:layout_marginTop="16dp"
+                android:layout_marginBottom="16dp"
                 android:text="@string/btn_logout"
                 android:textColor="@color/colorError"
                 android:textSize="15sp"

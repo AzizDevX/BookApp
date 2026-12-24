@@ -3,6 +3,7 @@ package com.example.book.ui.cart
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
+import androidx.activity.OnBackPressedCallback
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -20,6 +21,9 @@ import com.example.book.util.CartNotificationHelper
 import com.example.book.util.SessionManager
 import com.example.book.util.WhatsAppService
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 
 class CheckoutActivity : BaseActivity() {
@@ -31,6 +35,7 @@ class CheckoutActivity : BaseActivity() {
     private lateinit var itemsAdapter: CartAdapter
 
     private var currentStep = 1
+    private var isPlacingOrder = false
     private var addresses: List<Address> = emptyList()
     private var selectedAddress: Address? = null
     private var cartItems: List<CartItem> = emptyList()
@@ -39,14 +44,26 @@ class CheckoutActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityCheckoutBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        applySystemBarInsets(topView = binding.toolbarCheckout)
+        applySystemBarInsets(topView = binding.toolbarCheckout, bottomView = binding.nestedScrollCheckout)
 
         sessionManager = SessionManager(this)
         binding.toolbarCheckout.setNavigationOnClickListener { finish() }
 
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (currentStep > 1) {
+                    currentStep--
+                    renderStep()
+                } else {
+                    finish()
+                }
+            }
+        })
+
         itemsAdapter = CartAdapter(
             onQuantityChange = { _, _ -> },
-            onRemove = { _ -> }
+            onRemove = { _ -> },
+            readOnly = true
         )
         binding.rvCheckoutItems.layoutManager = LinearLayoutManager(this)
         binding.rvCheckoutItems.adapter = itemsAdapter
@@ -74,6 +91,10 @@ class CheckoutActivity : BaseActivity() {
                 currentStep = 2
                 renderStep()
             } else if (currentStep == 2) {
+                if (cartItems.isEmpty()) {
+                    AppFeedback.showError(binding.root, getString(R.string.lbl_empty_cart))
+                    return@setOnClickListener
+                }
                 currentStep = 3
                 renderStep()
             }
@@ -131,6 +152,7 @@ class CheckoutActivity : BaseActivity() {
                 }
                 launch {
                     BookAppRepository.observeCart(this@CheckoutActivity, uid).collect { items ->
+                        if (isPlacingOrder) return@collect
                         cartItems = items
                         itemsAdapter.submitList(items)
                         bindTotals()
@@ -186,6 +208,9 @@ class CheckoutActivity : BaseActivity() {
         binding.btnPrevStep.visibility = if (currentStep > 1) View.VISIBLE else View.GONE
         binding.btnNextStep.visibility = if (currentStep < 3) View.VISIBLE else View.GONE
         binding.btnPlaceOrder.visibility = if (currentStep == 3) View.VISIBLE else View.GONE
+
+        bindSelectedAddress()
+        bindTotals()
     }
 
     private fun placeOrder() {
@@ -200,7 +225,9 @@ class CheckoutActivity : BaseActivity() {
         val deliveryFee = 7.0
         val total = subtotal + deliveryFee
 
+        isPlacingOrder = true
         binding.btnPlaceOrder.isEnabled = false
+        binding.btnPrevStep.isEnabled = false
         lifecycleScope.launch {
             val result = BookAppRepository.placeOrderFromCart(
                 context = this@CheckoutActivity,
@@ -212,17 +239,19 @@ class CheckoutActivity : BaseActivity() {
                 items = cartItems,
                 deliveryFee = deliveryFee
             )
-            binding.btnPlaceOrder.isEnabled = true
 
             result.onSuccess { order ->
-                val waResult = WhatsAppService.sendOrderConfirmation(
-                    phone = addr.phone,
-                    orderNumber = order.orderNumber,
-                    recipientName = addr.fullName,
-                    totalTnd = total,
-                    deliveryAddress = addr.formattedSummary()
-                )
-                if (!waResult.sentOverApi && !WhatsAppService.isCloudApiConfigured()) {
+                if (WhatsAppService.isCloudApiConfigured()) {
+                    CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+                        WhatsAppService.sendOrderConfirmation(
+                            phone = addr.phone,
+                            orderNumber = order.orderNumber,
+                            recipientName = addr.fullName,
+                            totalTnd = total,
+                            deliveryAddress = addr.formattedSummary()
+                        )
+                    }
+                } else {
                     WhatsAppService.openWhatsAppChatIntent(
                         context = this@CheckoutActivity,
                         phone = addr.phone,
@@ -241,6 +270,9 @@ class CheckoutActivity : BaseActivity() {
                 )
                 finish()
             }.onFailure { err ->
+                isPlacingOrder = false
+                binding.btnPlaceOrder.isEnabled = true
+                binding.btnPrevStep.isEnabled = true
                 AppFeedback.showError(
                     binding.root,
                     if (err.message == "INSUFFICIENT_STOCK") {

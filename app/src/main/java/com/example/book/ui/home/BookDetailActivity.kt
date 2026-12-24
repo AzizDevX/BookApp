@@ -2,6 +2,7 @@ package com.example.book.ui.home
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.View
 import androidx.lifecycle.lifecycleScope
 import com.bumptech.glide.Glide
 import com.example.book.MainActivity
@@ -52,7 +53,12 @@ class BookDetailActivity : BaseActivity() {
     }
 
     private fun bindBook(book: Book) {
-        binding.btnAddToCart.setStockAvailability(book.stockQuantity)
+        if (book.stockQuantity <= 0) {
+            binding.btnAddToCart.visibility = View.GONE
+        } else {
+            binding.btnAddToCart.visibility = View.VISIBLE
+            binding.btnAddToCart.setStockAvailability(book.stockQuantity)
+        }
         binding.btnBuyNow.setStockAvailability(book.stockQuantity, R.string.lbl_buy_now)
         binding.toolbar.title = book.title
         binding.tvTitle.text = book.title

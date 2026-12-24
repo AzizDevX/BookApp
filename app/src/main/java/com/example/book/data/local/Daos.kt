@@ -35,6 +35,9 @@ interface UserDao {
     suspend fun getBiometricEnabledUsers(): List<UserEntity>
 
     @Query("SELECT * FROM users ORDER BY createdAt DESC")
+    suspend fun getAllUsersOnce(): List<UserEntity>
+
+    @Query("SELECT * FROM users ORDER BY createdAt DESC")
     fun observeAllUsers(): Flow<List<UserEntity>>
 
     @Query("DELETE FROM addresses WHERE userId = :userId")

@@ -124,8 +124,35 @@ object BookAppRepository {
         db(context).userDao().deleteUserAndRelatedData(userId)
     }
 
+    suspend fun deleteUserAccount(context: Context, userId: String): Result<Unit> = runCatching {
+        if (userId.isBlank()) throw IllegalArgumentException("Invalid user id")
+        db(context).userDao().deleteUserAndRelatedData(userId)
+    }
+
     suspend fun getBiometricUsers(context: Context): List<User> {
         return db(context).userDao().getBiometricEnabledUsers().map { it.toModel() }
+    }
+
+    /**
+     * Returns the email of another account that already owns Face ID on this device, or null if free.
+     */
+    suspend fun getBiometricConflictEmail(
+        context: Context,
+        currentUserId: String,
+        isAdmin: Boolean
+    ): String? {
+        val otherUser = db(context).userDao().getBiometricEnabledUsers()
+            .firstOrNull { isAdmin || it.id != currentUserId }
+        if (otherUser != null) return otherUser.email
+
+        if (!isAdmin && com.example.book.util.SessionManager(context).isAdminBiometricEnabled()) {
+            return AdminCredentials.EMAIL
+        }
+        return null
+    }
+
+    suspend fun getAllUsers(context: Context): List<User> {
+        return db(context).userDao().getAllUsersOnce().map { it.toModel() }
     }
 
     suspend fun saveUserProfile(context: Context, user: User): Result<Unit> = runCatching {

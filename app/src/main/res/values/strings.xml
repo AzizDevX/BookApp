@@ -75,7 +75,7 @@
     <string name="admin_delete_order_message">Permanently delete order %1$s? This cannot be undone.</string>
     <string name="admin_order_deleted">Order deleted</string>
     <string name="admin_order_status_updated">Order %1$s updated to %2$s</string>
-    <string name="admin_order_whatsapp_sent">Order %1$s updated to %2$s • WhatsApp sent</string>
+    <string name="admin_order_whatsapp_sent">Order %1$s updated to %2$s • WhatsApp sent to %3$s</string>
     <string name="lbl_confirmed">Confirmed</string>
     <string name="admin_sales_statistics">Sales Statistics</string>
     <string name="admin_sales_statistics_subtitle">Review sales for a specific book or category.</string>
@@ -235,6 +235,11 @@
     <string name="lbl_about_app">About App</string>
     <string name="lbl_privacy_policy">Privacy Policy</string>
     <string name="btn_logout">Logout</string>
+    <string name="title_delete_account">Delete Account</string>
+    <string name="msg_delete_account_confirm">Are you sure you want to delete your account? All your profile data, orders, addresses, cart, and favorites will be permanently deleted. This action cannot be undone.</string>
+    <string name="btn_delete_confirm">Delete</string>
+    <string name="msg_account_deleted">Your account and all data have been deleted.</string>
+    <string name="err_delete_account">Could not delete account. Please try again.</string>
     <string name="lbl_orders_count">Orders</string>
     <string name="lbl_wishlist_count">Favorites</string>
     <string name="lbl_reviews_count">Reviews</string>
@@ -373,6 +378,8 @@
     <string name="msg_biometric_unlinked">Face ID login disabled</string>
     <string name="msg_biometric_enable_in_settings">Enable Face ID in Profile → Settings after signing in</string>
     <string name="msg_no_biometric_account">No account is linked with Face ID on this device yet. Sign in first, then enable it in Settings.</string>
+    <string name="msg_no_account_on_device">No account found on this device. Please register or sign in first.</string>
+    <string name="msg_biometric_one_account_only">Only one account can be linked to Face ID on this device (currently linked to %1$s). Turn off Face ID on that account first.</string>
     <string name="lbl_choose_biometric_account">Select Account for Face ID</string>
     <string name="lbl_help_msg">Need help with your orders or account? Contact our Tunisia support team at support@bookapp.tn</string>
     <string name="lbl_ok">OK</string>

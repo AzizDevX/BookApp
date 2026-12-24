@@ -1,6 +1,7 @@
 package com.example.book.ui.cart
 
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
@@ -11,7 +12,8 @@ import com.example.book.util.CartNotificationHelper
 
 class CartAdapter(
     private val onQuantityChange: (CartItem, Int) -> Unit,
-    private val onRemove: (CartItem) -> Unit
+    private val onRemove: (CartItem) -> Unit,
+    private val readOnly: Boolean = false
 ) : RecyclerView.Adapter<CartAdapter.ViewHolder>() {
 
     private val items = mutableListOf<CartItem>()
@@ -62,15 +64,25 @@ class CartAdapter(
             holder.binding.ivBookCover.setImageResource(R.drawable.ic_book_logo)
         }
 
-        holder.binding.btnQuantityMinus.setOnClickListener {
-            onQuantityChange(item, item.quantity - 1)
-        }
-        holder.binding.btnQuantityPlus.isEnabled = item.quantity < book.stockQuantity
-        holder.binding.btnQuantityPlus.setOnClickListener {
-            onQuantityChange(item, item.quantity + 1)
-        }
-        holder.binding.btnRemoveItem.setOnClickListener {
-            onRemove(item)
+        if (readOnly) {
+            holder.binding.btnQuantityMinus.visibility = View.GONE
+            holder.binding.btnQuantityPlus.visibility = View.GONE
+            holder.binding.btnRemoveItem.visibility = View.GONE
+            holder.binding.tvQuantity.text = "x${item.quantity}"
+        } else {
+            holder.binding.btnQuantityMinus.visibility = View.VISIBLE
+            holder.binding.btnQuantityPlus.visibility = View.VISIBLE
+            holder.binding.btnRemoveItem.visibility = View.VISIBLE
+            holder.binding.btnQuantityMinus.setOnClickListener {
+                onQuantityChange(item, item.quantity - 1)
+            }
+            holder.binding.btnQuantityPlus.isEnabled = item.quantity < book.stockQuantity
+            holder.binding.btnQuantityPlus.setOnClickListener {
+                onQuantityChange(item, item.quantity + 1)
+            }
+            holder.binding.btnRemoveItem.setOnClickListener {
+                onRemove(item)
+            }
         }
     }
 

@@ -144,6 +144,7 @@ object WhatsAppService {
 
             httpClient.newCall(request).execute().use { response ->
                 if (response.isSuccessful) {
+                    Log.i(TAG, "WhatsApp text sent to $cleanPhone")
                     return@withContext WhatsAppResult(true)
                 }
                 val errBody = response.body?.string().orEmpty()

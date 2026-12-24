@@ -85,12 +85,6 @@ class OrdersFragment : Fragment() {
         }
 
         viewLifecycleOwner.lifecycleScope.launch {
-            BookAppRepository.seedSampleOrdersIfEmpty(
-                context = requireContext(),
-                userId = user.id,
-                recipientName = user.fullName,
-                recipientPhone = user.phone
-            )
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 BookAppRepository.observeOrders(requireContext(), user.id).collect { orders ->
                     allOrders = orders

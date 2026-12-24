@@ -34,6 +34,7 @@ import com.example.book.model.OrderStatus
 import com.example.book.model.User
 import com.example.book.ui.auth.LoginActivity
 import com.example.book.ui.base.BaseActivity
+import com.example.book.ui.profile.SettingsActivity
 import com.example.book.util.BookCoverLookup
 import com.example.book.util.CartNotificationHelper
 import com.example.book.util.SessionManager
@@ -113,6 +114,9 @@ class AdminDashboardActivity : BaseActivity() {
         binding.rvAdminItems.layoutManager = LinearLayoutManager(this)
         binding.rvAdminItems.adapter = adapter
 
+        binding.btnAdminSettings.setOnClickListener {
+            startActivity(Intent(this, SettingsActivity::class.java))
+        }
         binding.btnAdminLogout.setOnClickListener {
             sessionManager.logout()
             openLogin()
@@ -310,7 +314,12 @@ class AdminDashboardActivity : BaseActivity() {
                         }
                         val statusMsg = when {
                             waResult.sentOverApi ->
-                                getString(R.string.admin_order_whatsapp_sent, updatedOrder.orderNumber, statusLabel)
+                                getString(
+                                    R.string.admin_order_whatsapp_sent,
+                                    updatedOrder.orderNumber,
+                                    statusLabel,
+                                    updatedOrder.recipientPhone
+                                )
                             !waResult.errorDetail.isNullOrBlank() ->
                                 "${getString(R.string.admin_order_status_updated, updatedOrder.orderNumber, statusLabel)} (${waResult.errorDetail})"
                             else ->

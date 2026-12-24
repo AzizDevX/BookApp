@@ -4,9 +4,11 @@ package com.example.book.ui.auth
 
 import android.content.Intent
 import android.os.Bundle
+import android.text.InputType
 import android.util.Patterns
+import android.widget.EditText
+import android.widget.FrameLayout
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.core.content.ContextCompat
 import androidx.core.widget.doAfterTextChanged
@@ -20,6 +22,7 @@ import com.example.book.ui.admin.AdminDashboardActivity
 import com.example.book.ui.base.BaseActivity
 import com.example.book.util.AdminCredentials
 import com.example.book.util.AppFeedback
+import com.example.book.util.BiometricHelper
 import com.example.book.util.SessionManager
 import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.android.gms.auth.api.signin.GoogleSignInClient
@@ -150,42 +153,57 @@ class LoginActivity : BaseActivity() {
     }
 
     private fun launchBiometricLogin() {
-        val biometricManager = BiometricManager.from(this)
-        val authenticators = BiometricManager.Authenticators.BIOMETRIC_STRONG or
-            BiometricManager.Authenticators.BIOMETRIC_WEAK
-
-        if (biometricManager.canAuthenticate(authenticators) != BiometricManager.BIOMETRIC_SUCCESS) {
+        val authMode = BiometricHelper.getAuthMode(this)
+        if (authMode == BiometricHelper.AuthMode.UNAVAILABLE) {
             AppFeedback.showInfo(binding.root, getString(R.string.msg_biometric_not_available))
             return
         }
 
         lifecycleScope.launch {
-            val linkedUsers = BookAppRepository.getBiometricUsers(this@LoginActivity)
-            if (linkedUsers.isEmpty()) {
-                AppFeedback.showInfo(binding.root, getString(R.string.msg_no_biometric_account))
+            val typedEmail = binding.etEmail.text?.toString()?.trim()?.lowercase().orEmpty()
+
+            if (sessionManager.isAdminBiometricEnabled()) {
+                if (typedEmail.isNotBlank() && typedEmail != AdminCredentials.EMAIL.lowercase()) {
+                    AppFeedback.showInfo(
+                        binding.root,
+                        getString(R.string.msg_biometric_one_account_only, AdminCredentials.EMAIL)
+                    )
+                    return@launch
+                }
+                authenticateAdmin(authMode)
                 return@launch
             }
 
-            val typedEmail = binding.etEmail.text?.toString()?.trim()?.lowercase().orEmpty()
-            val matchedByEmail = linkedUsers.firstOrNull { it.email.lowercase() == typedEmail }
+            val linkedUsers = BookAppRepository.getBiometricUsers(this@LoginActivity)
 
-            when {
-                matchedByEmail != null -> authenticateForUser(matchedByEmail, authenticators)
-                linkedUsers.size == 1 -> authenticateForUser(linkedUsers.first(), authenticators)
-                else -> {
-                    val emails = linkedUsers.map { "${it.fullName} (${it.email})" }.toTypedArray()
-                    MaterialAlertDialogBuilder(this@LoginActivity)
-                        .setTitle(getString(R.string.lbl_choose_biometric_account))
-                        .setItems(emails) { _, index ->
-                            authenticateForUser(linkedUsers[index], authenticators)
-                        }
-                        .show()
+            if (linkedUsers.isNotEmpty()) {
+                val linkedOwner = linkedUsers.first()
+                if (typedEmail.isNotBlank() && linkedUsers.none { it.email.lowercase() == typedEmail }) {
+                    AppFeedback.showInfo(
+                        binding.root,
+                        getString(R.string.msg_biometric_one_account_only, linkedOwner.email)
+                    )
+                    return@launch
                 }
+                val matched = linkedUsers.firstOrNull { it.email.lowercase() == typedEmail } ?: linkedOwner
+                authenticateForUser(matched, passwordToLink = null, shouldEnable = false, authMode = authMode)
+                return@launch
+            }
+
+            // No account has biometric enabled yet — allow linking an existing account on this device
+            val allUsers = BookAppRepository.getAllUsers(this@LoginActivity)
+            if (allUsers.isEmpty()) {
+                AppFeedback.showInfo(binding.root, getString(R.string.msg_no_account_on_device))
+                return@launch
+            }
+
+            pickAccount(allUsers, typedEmail) { targetUser ->
+                startLinkAndLogin(targetUser, authMode)
             }
         }
     }
 
-    private fun authenticateForUser(user: User, authenticators: Int) {
+    private fun authenticateAdmin(authMode: BiometricHelper.AuthMode) {
         val executor = ContextCompat.getMainExecutor(this)
         val biometricPrompt = BiometricPrompt(
             this,
@@ -193,8 +211,8 @@ class LoginActivity : BaseActivity() {
             object : BiometricPrompt.AuthenticationCallback() {
                 override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
                     super.onAuthenticationSucceeded(result)
-                    sessionManager.saveUserSession(user, enableBiometric = true)
-                    navigateToHome()
+                    sessionManager.saveAdminSession()
+                    navigateToAdmin()
                 }
 
                 override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
@@ -208,12 +226,133 @@ class LoginActivity : BaseActivity() {
             }
         )
 
-        val promptInfo = BiometricPrompt.PromptInfo.Builder()
-            .setTitle(getString(R.string.lbl_biometric_title))
-            .setSubtitle("${user.email} • ${getString(R.string.lbl_biometric_subtitle)}")
-            .setNegativeButtonText(getString(R.string.lbl_cancel))
-            .setAllowedAuthenticators(authenticators)
-            .build()
+        val promptInfo = BiometricHelper.buildPromptInfo(
+            title = getString(R.string.lbl_biometric_title),
+            subtitle = "${AdminCredentials.EMAIL} • ${getString(R.string.lbl_biometric_subtitle)}",
+            cancelText = getString(R.string.lbl_cancel),
+            mode = authMode
+        )
+
+        biometricPrompt.authenticate(promptInfo)
+    }
+
+    private fun pickAccount(
+        users: List<User>,
+        typedEmail: String,
+        onPicked: (User) -> Unit
+    ) {
+        val matchedByEmail = users.firstOrNull { it.email.lowercase() == typedEmail }
+        when {
+            matchedByEmail != null -> onPicked(matchedByEmail)
+            users.size == 1 -> onPicked(users.first())
+            else -> {
+                val labels = users.map { "${it.fullName} (${it.email})" }.toTypedArray()
+                MaterialAlertDialogBuilder(this@LoginActivity)
+                    .setTitle(getString(R.string.lbl_choose_biometric_account))
+                    .setItems(labels) { _, index -> onPicked(users[index]) }
+                    .show()
+            }
+        }
+    }
+
+    private fun startLinkAndLogin(user: User, authMode: BiometricHelper.AuthMode) {
+        lifecycleScope.launch {
+            val hasPassword = BookAppRepository.hasLocalPassword(this@LoginActivity, user.id)
+            if (!hasPassword) {
+                authenticateForUser(user, passwordToLink = null, shouldEnable = true, authMode = authMode)
+                return@launch
+            }
+
+            val input = EditText(this@LoginActivity).apply {
+                inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+                hint = getString(R.string.hint_password)
+            }
+            val container = FrameLayout(this@LoginActivity).apply {
+                val pad = (20 * resources.displayMetrics.density).toInt()
+                setPadding(pad, pad / 2, pad, 0)
+                addView(input)
+            }
+
+            MaterialAlertDialogBuilder(this@LoginActivity)
+                .setTitle(getString(R.string.lbl_verify_password_title))
+                .setMessage(getString(R.string.lbl_verify_password_msg, user.email))
+                .setView(container)
+                .setNegativeButton(getString(R.string.lbl_cancel), null)
+                .setPositiveButton(getString(R.string.lbl_link)) { _, _ ->
+                    val enteredPassword = input.text?.toString().orEmpty()
+                    lifecycleScope.launch {
+                        BookAppRepository.verifyPasswordAndSetBiometric(
+                            context = this@LoginActivity,
+                            userId = user.id,
+                            password = enteredPassword,
+                            enable = false
+                        ).onSuccess {
+                            authenticateForUser(
+                                user = user,
+                                passwordToLink = enteredPassword,
+                                shouldEnable = true,
+                                authMode = authMode
+                            )
+                        }.onFailure {
+                            AppFeedback.showError(binding.root, getString(R.string.err_wrong_password))
+                        }
+                    }
+                }
+                .show()
+        }
+    }
+
+    private fun authenticateForUser(
+        user: User,
+        passwordToLink: String?,
+        shouldEnable: Boolean,
+        authMode: BiometricHelper.AuthMode
+    ) {
+        val executor = ContextCompat.getMainExecutor(this)
+        val biometricPrompt = BiometricPrompt(
+            this,
+            executor,
+            object : BiometricPrompt.AuthenticationCallback() {
+                override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                    super.onAuthenticationSucceeded(result)
+                    if (shouldEnable) {
+                        lifecycleScope.launch {
+                            BookAppRepository.verifyPasswordAndSetBiometric(
+                                context = this@LoginActivity,
+                                userId = user.id,
+                                password = passwordToLink,
+                                enable = true
+                            ).onSuccess { updatedUser ->
+                                sessionManager.saveUserSession(updatedUser, enableBiometric = true)
+                                sessionManager.linkBiometricAccount(updatedUser)
+                                navigateToHome()
+                            }.onFailure {
+                                AppFeedback.showError(binding.root, getString(R.string.err_wrong_password))
+                            }
+                        }
+                    } else {
+                        sessionManager.saveUserSession(user, enableBiometric = true)
+                        navigateToHome()
+                    }
+                }
+
+                override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
+                    super.onAuthenticationError(errorCode, errString)
+                    if (errorCode != BiometricPrompt.ERROR_USER_CANCELED &&
+                        errorCode != BiometricPrompt.ERROR_NEGATIVE_BUTTON
+                    ) {
+                        AppFeedback.showError(binding.root, errString.toString())
+                    }
+                }
+            }
+        )
+
+        val promptInfo = BiometricHelper.buildPromptInfo(
+            title = getString(R.string.lbl_biometric_title),
+            subtitle = "${user.email} • ${getString(R.string.lbl_biometric_subtitle)}",
+            cancelText = getString(R.string.lbl_cancel),
+            mode = authMode
+        )
 
         biometricPrompt.authenticate(promptInfo)
     }

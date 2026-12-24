@@ -3,9 +3,10 @@ package com.example.book.ui.profile
 import android.content.Intent
 import android.os.Bundle
 import android.text.InputType
+import android.view.View
 import android.widget.EditText
 import android.widget.FrameLayout
-import androidx.biometric.BiometricManager
+import android.widget.Toast
 import androidx.biometric.BiometricPrompt
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
@@ -13,12 +14,17 @@ import com.example.book.MainActivity
 import com.example.book.R
 import com.example.book.data.BookAppRepository
 import com.example.book.databinding.ActivitySettingsBinding
+import com.example.book.ui.auth.LoginActivity
 import com.example.book.ui.base.BaseActivity
+import com.example.book.util.AdminCredentials
 import com.example.book.util.AppFeedback
+import com.example.book.util.BiometricHelper
 import com.example.book.util.LocaleHelper
 import com.example.book.util.ScrollAnimationHelper
 import com.example.book.util.SessionManager
 import com.example.book.util.ThemeHelper
+import com.google.android.gms.auth.api.signin.GoogleSignIn
+import com.google.android.gms.auth.api.signin.GoogleSignInOptions
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
 
@@ -46,10 +52,13 @@ class SettingsActivity : BaseActivity() {
     }
 
     private fun syncCurrentUi() {
+        val isAdmin = sessionManager.isAdminSession()
         val currentUser = sessionManager.getCurrentUser()
+        binding.btnDeleteAccount.visibility = if (isAdmin) View.GONE else View.VISIBLE
+
         ignoreBiometricSwitchEvent = true
         binding.switchBiometric.isChecked =
-            currentUser.isBiometricEnabled && sessionManager.canUseBiometricLogin()
+            if (isAdmin) sessionManager.isAdminBiometricEnabled() else currentUser.isBiometricEnabled
         ignoreBiometricSwitchEvent = false
 
         ignoreDarkModeSwitchEvent = true
@@ -79,26 +88,49 @@ class SettingsActivity : BaseActivity() {
         }
 
         binding.rowLanguage.setOnClickListener { showLanguagePicker() }
+        binding.btnDeleteAccount.setOnClickListener { showDeleteAccountConfirmation() }
     }
 
     private fun startLinkBiometricFlow() {
-        val biometricManager = BiometricManager.from(this)
-        val authenticators = BiometricManager.Authenticators.BIOMETRIC_STRONG or
-            BiometricManager.Authenticators.BIOMETRIC_WEAK
-
-        if (biometricManager.canAuthenticate(authenticators) != BiometricManager.BIOMETRIC_SUCCESS) {
+        val authMode = BiometricHelper.getAuthMode(this)
+        if (authMode == BiometricHelper.AuthMode.UNAVAILABLE) {
             setBiometricSwitchSilently(false)
             AppFeedback.showInfo(binding.root, getString(R.string.msg_biometric_not_available))
             return
         }
 
+        val isAdmin = sessionManager.isAdminSession()
         val currentUser = sessionManager.getCurrentUser()
         lifecycleScope.launch {
-            val hasPassword = BookAppRepository.hasLocalPassword(this@SettingsActivity, currentUser.id)
-            if (hasPassword) {
-                promptPasswordThenBiometric(currentUser.id, currentUser.email, authenticators)
+            val conflictEmail = BookAppRepository.getBiometricConflictEmail(
+                context = this@SettingsActivity,
+                currentUserId = currentUser.id,
+                isAdmin = isAdmin
+            )
+            if (conflictEmail != null) {
+                setBiometricSwitchSilently(false)
+                MaterialAlertDialogBuilder(this@SettingsActivity)
+                    .setTitle(getString(R.string.lbl_biometric_title))
+                    .setMessage(getString(R.string.msg_biometric_one_account_only, conflictEmail))
+                    .setPositiveButton(getString(R.string.lbl_ok), null)
+                    .show()
+                return@launch
+            }
+
+            if (isAdmin) {
+                promptPasswordThenBiometric(
+                    userId = "",
+                    email = AdminCredentials.EMAIL,
+                    authMode = authMode,
+                    isAdmin = true
+                )
             } else {
-                promptBiometricScan(currentUser.id, password = null, authenticators = authenticators)
+                val hasPassword = BookAppRepository.hasLocalPassword(this@SettingsActivity, currentUser.id)
+                if (hasPassword) {
+                    promptPasswordThenBiometric(currentUser.id, currentUser.email, authMode, isAdmin = false)
+                } else {
+                    promptBiometricScan(currentUser.id, password = null, authMode = authMode, isAdmin = false)
+                }
             }
         }
     }
@@ -106,7 +138,8 @@ class SettingsActivity : BaseActivity() {
     private fun promptPasswordThenBiometric(
         userId: String,
         email: String,
-        authenticators: Int
+        authMode: BiometricHelper.AuthMode,
+        isAdmin: Boolean
     ) {
         val input = EditText(this).apply {
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
@@ -128,6 +161,15 @@ class SettingsActivity : BaseActivity() {
             }
             .setPositiveButton(getString(R.string.lbl_link)) { _, _ ->
                 val enteredPassword = input.text?.toString().orEmpty()
+                if (isAdmin) {
+                    if (AdminCredentials.matches(AdminCredentials.EMAIL, enteredPassword)) {
+                        promptBiometricScan(userId = "", password = null, authMode = authMode, isAdmin = true)
+                    } else {
+                        setBiometricSwitchSilently(false)
+                        AppFeedback.showError(binding.root, getString(R.string.err_wrong_password))
+                    }
+                    return@setPositiveButton
+                }
                 lifecycleScope.launch {
                     val verifyResult = BookAppRepository.verifyPasswordAndSetBiometric(
                         context = this@SettingsActivity,
@@ -136,7 +178,7 @@ class SettingsActivity : BaseActivity() {
                         enable = false // wait for biometric scan before enabling
                     )
                     verifyResult.onSuccess {
-                        promptBiometricScan(userId, enteredPassword, authenticators)
+                        promptBiometricScan(userId, enteredPassword, authMode, isAdmin = false)
                     }.onFailure {
                         setBiometricSwitchSilently(false)
                         AppFeedback.showError(binding.root, getString(R.string.err_wrong_password))
@@ -149,7 +191,8 @@ class SettingsActivity : BaseActivity() {
     private fun promptBiometricScan(
         userId: String,
         password: String?,
-        authenticators: Int
+        authMode: BiometricHelper.AuthMode,
+        isAdmin: Boolean
     ) {
         val executor = ContextCompat.getMainExecutor(this)
         val biometricPrompt = BiometricPrompt(
@@ -158,6 +201,12 @@ class SettingsActivity : BaseActivity() {
             object : BiometricPrompt.AuthenticationCallback() {
                 override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
                     super.onAuthenticationSucceeded(result)
+                    if (isAdmin) {
+                        sessionManager.setAdminBiometricEnabled(true)
+                        setBiometricSwitchSilently(true)
+                        AppFeedback.showSuccess(binding.root, getString(R.string.msg_biometric_linked))
+                        return
+                    }
                     lifecycleScope.launch {
                         BookAppRepository.verifyPasswordAndSetBiometric(
                             context = this@SettingsActivity,
@@ -186,17 +235,22 @@ class SettingsActivity : BaseActivity() {
             }
         )
 
-        val promptInfo = BiometricPrompt.PromptInfo.Builder()
-            .setTitle(getString(R.string.lbl_biometric_title))
-            .setSubtitle(getString(R.string.lbl_biometric_subtitle))
-            .setNegativeButtonText(getString(R.string.lbl_cancel))
-            .setAllowedAuthenticators(authenticators)
-            .build()
+        val promptInfo = BiometricHelper.buildPromptInfo(
+            title = getString(R.string.lbl_biometric_title),
+            subtitle = getString(R.string.lbl_biometric_subtitle),
+            cancelText = getString(R.string.lbl_cancel),
+            mode = authMode
+        )
 
         biometricPrompt.authenticate(promptInfo)
     }
 
     private fun disableBiometric() {
+        if (sessionManager.isAdminSession()) {
+            sessionManager.setAdminBiometricEnabled(false)
+            AppFeedback.showInfo(binding.root, getString(R.string.msg_biometric_unlinked))
+            return
+        }
         val currentUser = sessionManager.getCurrentUser()
         lifecycleScope.launch {
             BookAppRepository.verifyPasswordAndSetBiometric(
@@ -230,5 +284,47 @@ class SettingsActivity : BaseActivity() {
                 recreateSmoothly()
             }
             .show()
+    }
+
+    @Suppress("DEPRECATION")
+    private fun showDeleteAccountConfirmation() {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(getString(R.string.title_delete_account))
+            .setMessage(getString(R.string.msg_delete_account_confirm))
+            .setNegativeButton(getString(R.string.lbl_cancel), null)
+            .setPositiveButton(getString(R.string.btn_delete_confirm)) { _, _ ->
+                val uid = sessionManager.getCurrentUser().id
+                if (uid.isBlank()) {
+                    sessionManager.clearSessionOnAccountDeleted()
+                    navigateToLogin()
+                    return@setPositiveButton
+                }
+                binding.btnDeleteAccount.isEnabled = false
+                val appContext = applicationContext
+                lifecycleScope.launch {
+                    val result = BookAppRepository.deleteUserAccount(appContext, uid)
+                    if (result.isSuccess) {
+                        sessionManager.clearSessionOnAccountDeleted()
+                        val gso = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
+                            .requestEmail()
+                            .build()
+                        GoogleSignIn.getClient(appContext, gso).signOut()
+                        Toast.makeText(appContext, R.string.msg_account_deleted, Toast.LENGTH_SHORT).show()
+                        navigateToLogin()
+                    } else {
+                        binding.btnDeleteAccount.isEnabled = true
+                        AppFeedback.showError(binding.root, getString(R.string.err_delete_account))
+                    }
+                }
+            }
+            .show()
+    }
+
+    private fun navigateToLogin() {
+        val intent = Intent(this, LoginActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+        }
+        startActivity(intent)
+        finish()
     }
 }
